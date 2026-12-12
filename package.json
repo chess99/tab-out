@@ -1,0 +1,16 @@
+{
+  "name": "tab-out-extension-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.js",
+    "verify": "pnpm test && pnpm test:browser && pnpm pack:extension",
+    "screenshots": "pnpm pack:extension && node scripts/preview.js",
+    "pack:extension": "node scripts/pack.js"
+  },
+  "devDependencies": {
+    "fflate": "0.8.3",
+    "playwright-core": "1.61.1"
+  }
+}

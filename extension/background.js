@@ -1,93 +1,46 @@
-/**
- * background.js — Service Worker for Badge Updates
- *
- * Chrome's "always-on" background script for Tab Out.
- * Its only job: keep the toolbar badge showing the current open tab count.
- *
- * Since we no longer have a server, we query chrome.tabs directly.
- * The badge counts real web tabs (skipping chrome:// and extension pages).
- *
- * Color coding gives a quick at-a-glance health signal:
- *   Green  (#3d7a4a) → 1–10 tabs  (focused, manageable)
- *   Amber  (#b8892e) → 11–20 tabs (getting busy)
- *   Red    (#b35a5a) → 21+ tabs   (time to cull!)
- */
+import { DASHBOARD, isDashboard, webURL } from './model.js';
+import { execute } from './operations.js';
 
-// ─── Badge updater ────────────────────────────────────────────────────────────
+const home = chrome.runtime.getURL(DASHBOARD);
+let queue = Promise.resolve();
 
-/**
- * updateBadge()
- *
- * Counts open real-web tabs and updates the extension's toolbar badge.
- * "Real" tabs = not chrome://, not extension pages, not about:blank.
- */
-async function updateBadge() {
-  try {
+// 所有新标签页共用一个写入队列，避免多个窗口对 deferred 的读改写互相覆盖。
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (!sender.tab || sender.id !== chrome.runtime.id || !isDashboard(sender.url, home)) return;
+  const run = queue.then(() => execute(message, sender.tab));
+  queue = run.catch(() => {});
+  run.then(result => respond({ result }), error => respond({ error: error.message }));
+  return true;
+});
+
+let badgePending = false;
+function requestBadge() {
+  if (badgePending) return;
+  badgePending = true;
+  setTimeout(async () => {
+    badgePending = false;
     const tabs = await chrome.tabs.query({});
-
-    // Only count actual web pages — skip browser internals and extension pages
-    const count = tabs.filter(t => {
-      const url = t.url || '';
-      return (
-        !url.startsWith('chrome://') &&
-        !url.startsWith('chrome-extension://') &&
-        !url.startsWith('about:') &&
-        !url.startsWith('edge://') &&
-        !url.startsWith('brave://')
-      );
-    }).length;
-
-    // Don't show "0" — an empty badge is cleaner
-    await chrome.action.setBadgeText({ text: count > 0 ? String(count) : '' });
-
-    if (count === 0) return;
-
-    // Pick badge color based on workload level
-    let color;
-    if (count <= 10) {
-      color = '#3d7a4a'; // Green — you're in control
-    } else if (count <= 20) {
-      color = '#b8892e'; // Amber — things are piling up
-    } else {
-      color = '#b35a5a'; // Red — time to focus and close some tabs
-    }
-
-    await chrome.action.setBadgeBackgroundColor({ color });
-
-  } catch {
-    // If something goes wrong, clear the badge rather than show stale data
-    chrome.action.setBadgeText({ text: '' });
-  }
+    const count = tabs.filter(t => !t.incognito && webURL(t.url)).length;
+    await chrome.action.setBadgeText({ text: count ? String(count) : '' });
+    await chrome.action.setBadgeBackgroundColor({ color: '#64594f' });
+  }, 80);
 }
 
-// ─── Event listeners ──────────────────────────────────────────────────────────
-
-// Update badge when the extension is first installed
-chrome.runtime.onInstalled.addListener(() => {
-  updateBadge();
+chrome.runtime.onInstalled.addListener(requestBadge);
+chrome.runtime.onStartup.addListener(requestBadge);
+chrome.tabs.onCreated.addListener(requestBadge);
+chrome.tabs.onRemoved.addListener(requestBadge);
+chrome.tabs.onReplaced.addListener(requestBadge);
+chrome.tabs.onUpdated.addListener((_, change) => {
+  if (change.url) requestBadge();
 });
+requestBadge();
 
-// Update badge when Chrome starts up
-chrome.runtime.onStartup.addListener(() => {
-  updateBadge();
+// 图标优先唤起本窗口的管理页，避免越打开越多。普通新标签页仍由 Chrome 创建。
+chrome.action.onClicked.addListener(async tab => {
+  const pages = await chrome.tabs.query({ windowId: tab.windowId });
+  const current = pages.find(t => isDashboard(t.url, home) && !t.pendingUrl && t.active) ||
+    pages.find(t => isDashboard(t.url, home) && !t.pendingUrl && t.groupId === -1);
+  if (current) await chrome.tabs.update(current.id, { active: true });
+  else await chrome.tabs.create({ windowId: tab.windowId, url: home });
 });
-
-// Update badge whenever a tab is opened
-chrome.tabs.onCreated.addListener(() => {
-  updateBadge();
-});
-
-// Update badge whenever a tab is closed
-chrome.tabs.onRemoved.addListener(() => {
-  updateBadge();
-});
-
-// Update badge when a tab's URL changes (e.g. navigating to/from chrome://)
-chrome.tabs.onUpdated.addListener(() => {
-  updateBadge();
-});
-
-// ─── Initial run ─────────────────────────────────────────────────────────────
-
-// Run once immediately when the service worker first loads
-updateBadge();
