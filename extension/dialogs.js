@@ -1,4 +1,4 @@
-import { address, displayTitle, GROUP_COLORS, groupBy, groupTitle, NO_GROUP } from './model.js';
+import { address, displayTitle, GROUP_COLORS, groupBy, groupTitle, NO_GROUP, protection, windowName } from './model.js';
 import { $, button, dot, el, favicon, icon, tool } from './ui.js';
 
 function modal(title, content, accept, { danger, value = () => true, focus } = {}) {
@@ -42,12 +42,22 @@ function modal(title, content, accept, { danger, value = () => true, focus } = {
   });
 }
 
-export function confirmTabs({ title, tabs, note, accept, danger = false }) {
+export function confirmTabs(snapshot, { title, tabs, note, accept, danger = false, saving = false }) {
   const list = el('ul', 'review-tabs');
+  list.tabIndex = 0;
+  list.setAttribute('aria-label', '本次操作涉及的标签页');
   for (const tab of tabs) {
-    const label = el('span', 'truncate', displayTitle(tab));
+    const group = snapshot.groups.get(tab.groupId);
+    const details = [
+      snapshot.windowIds.length > 1 && windowName(snapshot, tab.windowId),
+      group && groupTitle(group),
+      address(tab.url),
+    ].filter(Boolean).join(' · ');
+    const meta = el('small', 'truncate', group && dot(group.color), details);
+    const label = el('span', 'review-label', el('span', 'truncate', displayTitle(tab)), meta);
     label.title = tab.url;
-    list.append(el('li', '', favicon(tab), label, el('small', 'truncate', address(tab.url))));
+    const keep = saving && protection(tab) ? el('span', 'keeper', '仅保存') : null;
+    list.append(el('li', '', favicon(tab), label, keep));
   }
   const body = el('div', 'review', note && el('p', 'dialog-note', note), list);
   return modal(title, body, accept, { danger });

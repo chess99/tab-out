@@ -186,7 +186,7 @@ async function closeTabs(tabs, cmd = 'close', batch = false) {
     const note = cmd === 'dedup' ? '仅关闭下列副本，每个窗口的每个标签组内都会保留原页。'
       : guard === '窗口最后一页' ? '这个窗口也会关闭。'
       : (kept ? `另有 ${kept} 个受保护的标签页会保留。` : '') + '重新打开只能恢复网址，未保存的内容可能丢失。';
-    if (!await confirmTabs({ title, tabs: closing, note, accept: cmd === 'dedup' ? '清理副本' : '关闭标签页', danger: true })) return;
+    if (!await confirmTabs(state.snapshot, { title, tabs: closing, note, accept: cmd === 'dedup' ? '清理副本' : '关闭标签页', danger: true })) return;
   }
   const result = await command(cmd, { refs: closing.map(tabRef), confirmed: guard || null, keepers });
   if (!result) return;
@@ -198,7 +198,7 @@ async function saveTabs(tabs, batch = false) {
   if (batch || tabs.length > 1) {
     const keep = tabs.filter(protection).length;
     const note = `保存后将关闭 ${tabs.length - keep} 个标签页。` + (keep ? `另有 ${keep} 个仅保存，不关闭。` : '');
-    if (!await confirmTabs({ title: '保存到稍后看？', tabs, note, accept: '保存' })) return;
+    if (!await confirmTabs(state.snapshot, { title: '保存到稍后看？', tabs, note, accept: '保存', saving: true })) return;
   }
   const result = await command('save', { refs: tabs.map(tabRef), preserve: tabs.filter(protection).map(t => t.id) });
   if (result) notify('已保存到稍后看' + (result.kept ? `，保留 ${result.kept} 个原页` : ''), '查看', () => navigate('saved'));
@@ -240,7 +240,7 @@ async function move(tabs, target) {
 }
 
 async function dissolve(tabs, group) {
-  if (await confirmTabs({
+  if (await confirmTabs(state.snapshot, {
     title: `将标签页移出“${groupTitle(group)}”？`, tabs,
     note: '所有网页都会保留。移出最后一页后，Chrome 会移除空组。', accept: '移出分组',
   })) await move(tabs, NO_GROUP);

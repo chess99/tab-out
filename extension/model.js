@@ -30,6 +30,10 @@ export function groupTitle(group) {
   return group?.title || '未命名组';
 }
 
+export function windowName(snapshot, id) {
+  return id === snapshot.currentWindowId ? '当前窗口' : '窗口 ' + (snapshot.windowIds.indexOf(id) + 1);
+}
+
 export function address(raw) {
   const url = webURL(raw);
   if (!url) return '';

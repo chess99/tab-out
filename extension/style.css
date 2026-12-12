@@ -4,8 +4,8 @@
   --surface: #fff;
   --ink: #262421;
   --text: #393733;
-  --sub: #6f6b65;
-  --faint: #817c76;
+  --sub: #68645f;
+  --faint: #746f68;
   --rule: #e6e3de;
   --line: #dcd8d1;
   --over: #f3f1ec;
@@ -242,6 +242,7 @@ main { padding-bottom: 108px; min-width: 0; }
   align-items: center;
 }
 .heading { margin: 10px 0 23px; justify-content: space-between; gap: 16px; min-height: 38px; }
+.heading.sr-only { margin: 0; min-height: 0; }
 .heading-left, h1 { gap: 10px; min-width: 0; }
 .heading-right { gap: 10px; }
 h1 { font-weight: 650; font-size: 23px; letter-spacing: -.45px; }
@@ -586,8 +587,9 @@ dialog::backdrop { background: #15131055; }
   padding: 9px 0;
   border-bottom: 1px solid var(--rule);
 }
-.review-tabs li > span:not(.favicon) { flex: 1; }
-.review-tabs small { max-width: 36%; color: var(--sub); }
+.review-label { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.review-label small { font-size: 12px; color: var(--sub); }
+.review-label .group-dot { width: 8px; height: 8px; margin-right: 6px; }
 .text-input { width: 100%; padding: 10px 13px; }
 .option .group-dot { margin: 0 3px; }
 .option span { text-align: left; }
@@ -691,7 +693,7 @@ dialog::backdrop { background: #15131055; }
   .tab-row:has(.row-actions button:nth-child(2):last-child):is(:hover, :focus-within) .tab-main { padding-right: 68px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nav-item, .tool, .button, .segment-part { transition: background-color 120ms ease, color 120ms ease; }
+  .nav-item:hover, .tool:hover, .button:hover { transition: background-color 100ms ease; }
   dialog[open] { animation: appear 120ms ease-out; }
   @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
 }

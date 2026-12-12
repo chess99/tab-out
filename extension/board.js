@@ -1,15 +1,10 @@
 import {
   address, displayTitle, duplicates, groupBy, groupTitle, NO_GROUP,
-  protection, queryMatches, sections,
+  protection, queryMatches, sections, windowName,
 } from './model.js';
 import { $, button, dot, el, favicon, icon, tool } from './ui.js';
 
 const PREVIEW = 6;
-
-function windowName(state, id) {
-  const { currentWindowId, windowIds } = state.snapshot;
-  return id === currentWindowId ? '当前窗口' : '窗口 ' + (windowIds.indexOf(id) + 1);
-}
 
 function itemSet(state) {
   const { snapshot, saved, scope, query, route } = state;
@@ -66,7 +61,7 @@ function navigation(state, view) {
   for (const group of view.groups.values()) {
     const name = groupTitle(group);
     const node = navItem('group', dot(group.color), name, group.tabs.length, state.groupId === group.id);
-    const context = windowName(state, group.windowId);
+    const context = windowName(state.snapshot, group.windowId);
     const peers = byTitle.get(name);
     if (peers.length > 1) {
       const sameWindow = peers.filter(other => other.windowId === group.windowId);
@@ -95,7 +90,7 @@ function navigation(state, view) {
   if (!$('#scope').hidden) {
     const options = state.snapshot.windowIds.map(id => {
       const current = state.snapshot.rows.find(t => t.windowId === id && t.active);
-      const option = new Option(windowName(state, id), String(id));
+      const option = new Option(windowName(state.snapshot, id), String(id));
       if (current) option.title = displayTitle(current);
       return option;
     });
@@ -145,7 +140,7 @@ function heading(state, view) {
   $('#search').setAttribute('aria-label', placeholder);
   $('#tools > .segment')?.remove();
   const compact = route === 'all';
-  slots.hidden = compact;
+  slots.classList.toggle('sr-only', compact);
   if (compact) $('#tools').insertBefore(right.firstElementChild, $('#choose'));
   slots.replaceChildren(left, right);
   $('#results').textContent = query ? `找到 ${view.results.length} 个标签页` : '';
@@ -263,7 +258,7 @@ function blockNode(block, state, view) {
   const canFold = !single && !state.selecting && !state.query;
   const handle = canFold
     ? button('fold', (collapsed ? '展开列表 ' : '收起列表 ') + block.title, null, 'block-title', false)
-    : el('h3', 'block-title');
+    : el('h2', 'block-title');
   const title = el('span', 'truncate', block.title);
   if (canFold) {
     handle.append(icon(collapsed ? 'right' : 'down'));
@@ -341,7 +336,7 @@ function renderBoard(state, view) {
     const windows = groupBy(view.results, t => t.windowId);
     for (const [id, tabs] of windows) {
       if (state.snapshot.windowIds.length > 1 && !state.scope && !view.group) {
-        const label = el('h2', 'window-heading', icon('window'), windowName(state, id), el('span', 'count', tabs.length));
+        const label = el('h2', 'window-heading', icon('window'), windowName(state.snapshot, id), el('span', 'count', tabs.length));
         nodes.push(label);
       }
       const group = view.group;

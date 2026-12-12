@@ -55,7 +55,7 @@ pnpm verify
 pnpm screenshots
 ```
 
-`pnpm verify` 执行单元测试、真实扩展交互测试，并生成 `dist-pack/tab-out-<version>.zip`。单独打包可运行 `pnpm pack:extension`。截图脚本从 ZIP 加载扩展，在临时配置中打开本地模拟页面，不使用日常浏览数据。
+`pnpm verify` 执行单元测试、真实扩展交互测试和无障碍检查，并生成 `dist-pack/tab-out-<version>.zip`。单独打包可运行 `pnpm pack:extension`。截图脚本从 ZIP 加载扩展，在临时配置中打开本地模拟页面，不使用日常浏览数据。
 
 [产品与架构设计](docs/DESIGN.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
 
