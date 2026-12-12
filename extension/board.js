@@ -8,7 +8,7 @@ const PREVIEW = 6;
 
 function itemSet(state) {
   const { snapshot, saved, scope, query, route } = state;
-  const rows = snapshot.rows.filter(t => !scope || t.windowId === scope);
+  const rows = snapshot.rows.filter(t => (!scope || t.windowId === scope) && !state.closing.has(t.id));
   const groups = new Map();
   for (const [id, tabs] of groupBy(rows, t => t.groupId)) {
     if (id !== NO_GROUP) groups.set(id, { ...snapshot.groups.get(id), tabs });
@@ -30,7 +30,7 @@ function itemSet(state) {
   });
   const visibleIds = new Set(results.map(tab => tab.id));
   const selected = results.filter(t => state.selected.has(t.id));
-  const dashboards = snapshot.dashboards.filter(t =>
+  const dashboards = snapshot.dashboards.filter(t => !state.closing.has(t.id) &&
     t.id !== state.ownId && t.windowId === snapshot.currentWindowId && t.groupId === NO_GROUP && !protection(t));
   return {
     rows, groups, loose, pinned, sets, copies, group, isSaved, results, selected, dashboards, visibleIds,
@@ -110,6 +110,20 @@ function switcher(items, active, action) {
   return segment;
 }
 
+function closeLabel(tabs, label) {
+  const count = tabs.filter(t => !protection(t)).length;
+  return count ? label + ' ' + count + ' 个' : '';
+}
+
+function quickClose(tabs, subject) {
+  const label = closeLabel(tabs, '关闭');
+  if (!label) return null;
+  const close = button('close-block', label, null, 'close-block');
+  close.title = `${subject} · ${label}标签页（跳过受保护的页面）`;
+  close.setAttribute('aria-label', `${subject}，${label}标签页`);
+  return close;
+}
+
 function heading(state, view) {
   const slots = $('#heading');
   const { route, selecting, query } = state;
@@ -128,8 +142,14 @@ function heading(state, view) {
     if (number > 0) right.append(button('clean', '清理 ' + number + ' 个副本', 'duplicate', 'button primary'));
   } else if (route === 'all') {
     right.append(switcher([['group', '标签组', 'group'], ['domain', '网站', 'globe']], state.mode, 'switch'));
-  } else if (view.group && !view.group.missing) {
-    right.append(button('edit-group', '编辑组', 'edit'));
+  }
+  const sweep = $('#sweep');
+  const canSweep = route === 'all' && !selecting && (state.scope || state.snapshot.windowIds.length === 1);
+  const label = canSweep && closeLabel(view.results, query ? '关闭匹配的' : '关闭全部');
+  sweep.hidden = !label;
+  if (label) {
+    sweep.replaceChildren(icon('close'), label);
+    sweep.title = `${label}标签页，跳过固定、播放中、当前页和窗口最后一页`;
   }
   $('#choose').hidden = view.isSaved || route === 'duplicates';
   $('#choose').disabled = !view.results.length && !selecting;
@@ -216,7 +236,6 @@ function row(tab, state, view, block) {
     if (!state.selecting && !duplicate) {
       if (!tab.pinned && !tab.pendingUrl) actions.append(tool('move', '移至标签组', 'move'));
       if (!tab.pendingUrl) actions.append(tool('save', protection(tab) ? '保存到稍后看，保留原页' : '保存到稍后看并关闭', 'bookmark'));
-      if (!tab.pendingUrl) actions.append(tool('close', '关闭标签页', 'close', 'danger'));
     }
     if (!tab.pinned && !tab.pendingUrl && !duplicate) {
       item.draggable = true;
@@ -238,6 +257,12 @@ function row(tab, state, view, block) {
     item.append(choice);
   }
   if (actions.childElementCount) item.append(actions);
+  if (!saved) {
+    const close = tool('close', '关闭标签页', 'close', 'row-close danger');
+    close.disabled = !!tab.pendingUrl;
+    close.title = tab.pendingUrl ? '页面正在跳转' : tab.alone ? '关闭此页也会关闭窗口' : '关闭标签页（也可按鼠标中键）';
+    item.append(close);
+  }
   return item;
 }
 
@@ -273,6 +298,8 @@ function blockNode(block, state, view) {
     const all = tabs.every(t => state.selected.has(t.id));
     header.append(button('pick-block', all ? '取消全选' : '全选', null, 'inline-action'));
   } else if (open) {
+    const close = quickClose(tabs, block.title);
+    if (close) header.append(close);
     const more = tool('menu', block.title + '的更多操作', 'more');
     more.setAttribute('aria-haspopup', 'menu');
     more.setAttribute('aria-expanded', 'false');
@@ -284,11 +311,10 @@ function blockNode(block, state, view) {
     header.append(button('open-batch', state.query ? '打开这 ' + tabs.length + ' 页' : '打开整组', 'external', 'inline-action'));
   }
   if (single && open && (view.group || state.scope || state.snapshot.windowIds.length === 1)) {
-    const more = header.querySelector('[data-action=menu]');
-    if (more) more.dataset.key = key;
-    const pick = header.querySelector('[data-action=pick-block]');
-    if (pick) pick.dataset.key = key;
-    $('#heading .heading-right').append(...[more, pick].filter(Boolean));
+    for (const control of header.querySelectorAll('[data-action]')) {
+      control.dataset.key = key;
+      $('#heading .heading-right').append(control);
+    }
     body.classList.add('detail');
   } else body.append(header);
   if (!collapsed) {
@@ -337,10 +363,18 @@ function renderBoard(state, view) {
     for (const [id, tabs] of windows) {
       if (state.snapshot.windowIds.length > 1 && !state.scope && !view.group) {
         const label = el('h2', 'window-heading', icon('window'), windowName(state.snapshot, id), el('span', 'count', tabs.length));
+        if (state.route === 'all' && !state.selecting) {
+          const close = quickClose(tabs, windowName(state.snapshot, id));
+          if (close) {
+            close.dataset.action = 'close-window-tabs';
+            close.dataset.window = id;
+            label.append(close);
+          }
+        }
         nodes.push(label);
       }
       const group = view.group;
-      const blocks = state.route === 'all' ? sections(tabs, state.mode, view.groups, state.rules)
+      const blocks = state.route === 'all' ? sections(tabs, state.mode, view.groups, state.rules, state.siteOrder.get(id))
         : state.route === 'duplicates' ? view.sets.filter(set => set.members[0].windowId === id &&
             set.members.some(t => view.visibleIds.has(t.id))).map(set => {
               const group = view.groups.get(set.members[0].groupId);
@@ -370,7 +404,7 @@ export function selection(state, view) {
   view.selected = picked;
   const move = button('move-picked', '移至组', 'move');
   const save = button('save-picked', '稍后看', 'bookmark');
-  const close = button('close-picked', '关闭', 'close', 'button danger');
+  const close = button('close-picked', closeLabel(picked, '关闭') || '关闭', 'close', 'button sweep');
   const all = picked.length === view.results.length;
   const canMove = picked.length && picked.every(t => t.windowId === picked[0].windowId && !t.pinned && !t.pendingUrl);
   move.disabled = !canMove;

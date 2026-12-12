@@ -21,6 +21,7 @@ const paths = {
   external: 'M6 18 18 6M7 6h11v11',
   pin: 'm14 3 7 7-3 1-4 4-1 4-8-8 4-1 4-4zM9 15l-6 6',
   volume: 'M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  muted: 'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6',
   window: 'M3 4h18v16H3ZM3 9h18',
   keyboard: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
@@ -86,9 +87,10 @@ export function favicon(tab) {
 }
 
 let notificationTimer;
-export function notify(message, action, callback) {
+export function notify(message, action, callback, avoidBottom = false) {
   clearTimeout(notificationTimer);
   const toast = $('#toast');
+  toast.classList.toggle('above', avoidBottom);
   const hide = () => { toast.hidden = true; toast.replaceChildren(); };
   toast.replaceChildren(el('span', '', message));
   if (action) {

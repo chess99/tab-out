@@ -13,6 +13,19 @@ export async function rowAction(p, id, name) {
   await action(row, name).click();
 }
 
+// 模拟点击后、后台收到请求前发生的浏览器变化，不依赖弹窗或固定的等待时间。
+export async function holdClose(page) {
+  await page.evaluate(() => {
+    const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+    const gate = new Promise(resolve => { window.releaseClose = resolve; });
+    chrome.runtime.sendMessage = async message => {
+      if (message.cmd === 'close' || message.cmd === 'dedup') await gate;
+      return send(message);
+    };
+  });
+  return () => page.evaluate(() => window.releaseClose());
+}
+
 export async function verifyEventually(getter, expected) {
   const deadline = Date.now() + 5000;
   let value;

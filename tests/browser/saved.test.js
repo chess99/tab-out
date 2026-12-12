@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setup, verifyEventually, pages, at, action, groupCard, rowAction } from './fixture.js';
+import { setup, verifyEventually, pages, at, action, groupCard, rowAction, holdClose } from './fixture.js';
 
 test('save a group, restore its order and color, and never merge with its namesake', async t => {
   const f = await setup(t);
@@ -88,16 +88,17 @@ test('failed storage leaves the page open and quick concurrent saves cannot over
   assert.equal((await f.tabs()).filter(t => t.id === a || t.id === b).length, 0);
 });
 
-test('a newly pinned tab stays open, even if it was selected before confirmation', async t => {
+test('a newly pinned tab stays open, even if it was selected before closing', async t => {
   const f = await setup(t);
   const p = f.page;
   const [a,b] = await f.add(pages('first', 'second'));
   await f.show();
   await p.locator('#choose').click();
   await p.locator('[data-action=pick-all]').click();
+  const release = await holdClose(p);
   await p.locator('[data-action=close-picked]').click();
   await f.api(id => chrome.tabs.update(id, { pinned: true }), a);
-  await p.locator('dialog .primary').click();
+  await release();
   await p.locator('#toast').getByText(/另有 1 个未关闭/).waitFor();
   const live = await f.tabs();
   assert.ok(live.find(t => t.id === a)?.pinned);

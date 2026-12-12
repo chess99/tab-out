@@ -3,7 +3,7 @@
   "name": "Tab Out · by Cearl",
   "version": "1.2.0",
   "minimum_chrome_version": "102",
-  "description": "在新标签页查找和整理网页，按 Chrome 标签组或网站查看。保留不同任务中的相同网址，按需收起整组，稍后再打开。",
+  "description": "在新标签页一键关闭单页、整组或同一网站的标签。支持鼠标中键关页、搜索和同组去重，误关后可重新打开。",
   "permissions": ["tabs", "storage", "tabGroups", "favicon"],
   "chrome_url_overrides": { "newtab": "index.html" },
   "background": { "service_worker": "background.js", "type": "module" },

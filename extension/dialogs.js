@@ -136,6 +136,7 @@ export async function chooseGroup(tabs, groups) {
 export function showHelp() {
   const list = el('div', 'shortcuts');
   for (const [label, keys] of [
+    ['关闭指向的标签页', ['鼠标中键']],
     ['搜索当前列表', ['/']], ['选择搜索结果', ['↑', '↓']], ['打开选中的标签页', ['Enter']],
     ['多选标签页', [navigator.platform.includes('Mac') ? '⌘' : 'Ctrl', '点击']],
     ['连续选择', ['Shift', '点击']], ['多选时全选当前结果', [navigator.platform.includes('Mac') ? '⌘' : 'Ctrl', 'A']],

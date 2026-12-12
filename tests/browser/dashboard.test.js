@@ -56,8 +56,8 @@ test('multiple windows separate duplicate sets and protect a lone tab during bul
   await p.locator('[data-action=pick-all]').click();
   assert.equal(await p.locator('[data-action=move-picked]').isDisabled(), true);
   await p.locator('[data-action=close-picked]').click();
-  await p.locator('dialog .primary').click();
   await at(p, local).waitFor({ state: 'detached' });
+  await verifyEventually(async () => (await f.tabs()).some(t => t.id === local), false);
   assert.ok((await f.tabs()).some(t => t.id === remote));
 });
 

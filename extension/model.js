@@ -167,7 +167,7 @@ export function siteFor(tab, rules = {}) {
 }
 
 // 全局网站视图也按窗口分开；单页网站集中显示，避免每个网站都占一张卡片。
-export function sections(rows, mode, groups, rules) {
+export function sections(rows, mode, groups, rules, siteOrder = new Map()) {
   if (mode === 'domain') {
     const sites = new Map();
     for (const tab of rows) {
@@ -179,10 +179,12 @@ export function sections(rows, mode, groups, rules) {
     const singletons = [];
     const blocks = [];
     for (const item of sites.values()) {
-      if (item.kind === 'site' && item.tabs.length === 1) singletons.push(item.tabs[0]);
+      if (item.kind === 'site' && item.tabs.length === 1 && !siteOrder.has(item.id)) singletons.push(item.tabs[0]);
       else blocks.push(item);
     }
-    blocks.sort((a, b) => Number(b.kind === 'home') - Number(a.kind === 'home') || b.tabs.length - a.tabs.length);
+    // 连续清理时沿用第一下点击前的卡片位置；还剩一页的网站也留在原卡片。
+    blocks.sort((a, b) => (siteOrder.get(a.id) ?? Infinity) - (siteOrder.get(b.id) ?? Infinity) ||
+      Number(b.kind === 'home') - Number(a.kind === 'home') || b.tabs.length - a.tabs.length);
     if (singletons.length) blocks.push({
       id: 'other', kind: 'loose', title: blocks.length ? '其他网站' : '网站', tabs: singletons,
     });

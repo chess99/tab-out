@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setup, verifyEventually, pages, at, action, groupCard, rowAction } from './fixture.js';
+import { setup, verifyEventually, pages, at, action, groupCard, rowAction, holdClose } from './fixture.js';
 
 const common = 'https://docs.test/spec';
 
@@ -26,24 +26,25 @@ test('focus, close and manually chosen dedup are exact even with a URL shared by
   const kept = Number(await extra.locator('..').getAttribute('data-id'));
   await extra.click();
   await p.locator('[data-action=clean]').click();
-  await p.locator('dialog .primary').click();
   await p.locator('.empty').waitFor();
+  await p.locator('#toast').getByText('已清理 1 个副本').waitFor();
   const remaining = (await f.tabs()).filter(t => t.url === common);
   assert.deepEqual(remaining.map(t => t.id).sort(), [kept, ids[3], ids[4]].sort());
   await p.locator('#toast .undo').click();
   await verifyEventually(async () => (await f.tabs()).filter(t => t.groupId === a).length, 2);
 });
 
-test('closing a keeper during confirmation cancels cleanup instead of losing the last copy', async t => {
+test('closing a keeper just before cleanup preserves the final copy', async t => {
   const f = await setup(t);
   const p = f.page;
   const ids = await f.add(pages('one', 'one'));
   await f.show();
   await p.locator('[data-route=duplicates]').click();
   const keeper = Number(await p.locator('.keeper').locator('..').getAttribute('data-id'));
+  const release = await holdClose(p);
   await p.locator('[data-action=clean]').click();
   await f.api(id => chrome.tabs.remove(id), keeper);
-  await p.locator('dialog .primary').click();
+  await release();
   await p.locator('#toast').getByText(/已变化/).waitFor();
   assert.ok((await f.tabs()).some(t => t.id === ids.find(id => id !== keeper)));
 });
@@ -107,11 +108,13 @@ test('an exact site cleanup respects homepage exclusions, scope, new arrivals an
   const site = n => ({ title: '文件 ' + n, url: 'https://github.com/' + n });
   const [pinned, home, a, b] = await f.add([{ ...site('pin'), pinned: true }, site(''), site('a'), site('b')]);
   await f.show();
-  await action(p.locator('.block.site'), 'menu').click();
-  await p.getByRole('menuitem', { name: /关闭 2 个/ }).click();
-  await p.getByText(/受保护/).waitFor();
+  const release = await holdClose(p);
+  const close = action(p.locator('.block.site'), 'close-block');
+  await close.waitFor();
+  assert.equal(await close.textContent(), '关闭 2 个');
+  await close.click();
   const [newTab] = await f.add([site('late')]);
-  await p.locator('dialog .primary').click();
+  await release();
   await verifyEventually(async () => (await f.tabs()).filter(t => [a, b].includes(t.id)).length, 0);
   const live = await f.tabs();
   for (const id of [home, pinned, newTab]) assert.ok(live.some(t => t.id === id));

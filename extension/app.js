@@ -5,11 +5,13 @@ import { loadRules } from './preferences.js';
 import { render, selection, updateMetadata } from './board.js';
 import { $, button, el, icon, notify, openMenu } from './ui.js';
 import { chooseGroup, confirmTabs, editGroup, showHelp } from './dialogs.js';
+import { initFeedback, prepareClose } from './feedback.js';
 
 const home = chrome.runtime.getURL(DASHBOARD);
 const state = {
   route: 'all', groupId: null, scope: null, mode: null, query: '', archive: false,
   selecting: false, selected: new Set(), anchor: null, folded: new Map(), expanded: new Set(), preferred: new Map(),
+  closing: new Set(), siteOrder: new Map(),
   snapshot: null, saved: null, ownId: null, rules: {},
 };
 let view;
@@ -19,6 +21,8 @@ let busy = false;
 let dragging = null;
 let deferredRefresh = false;
 let autoView = true;
+let recent;
+let pressedPointer;
 
 $('.search').prepend(icon('search'));
 $('#scope').prepend(icon('window'));
@@ -44,7 +48,8 @@ function rememberFocus() {
 function draw() {
   if (!state.snapshot) return;
   const refocus = rememberFocus();
-  const { rows, windowIds } = state.snapshot;
+  const { windowIds } = state.snapshot;
+  const rows = state.snapshot.rows.filter(t => !state.closing.has(t.id));
   if (!windowIds.includes(state.scope)) state.scope = null;
   if ((state.route === 'group' && !rows.some(t => t.groupId === state.groupId)) ||
       (state.route === 'pinned' && !rows.some(t => t.pinned))) {
@@ -59,19 +64,19 @@ function draw() {
 
 // 标签与分组变更常常成批到达。只提交最新的快照，后台页重新可见时再校准。
 function deferIfInteracting() {
-  deferredRefresh = !!dragging || !$('#menu').hidden || $('#dialog').open;
+  deferredRefresh = pressedPointer != null || !!dragging || !$('#menu').hidden || $('#dialog').open;
   return deferredRefresh;
 }
 
 async function refresh() {
   clearTimeout(timer);
   timer = null;
-  if (document.hidden || busy || deferIfInteracting()) return;
+  if (document.hidden || busy || state.closing.size || deferIfInteracting()) return;
   const ticket = ++revision;
   try {
     const [current, tabs, groups, storage] = await Promise.all([
       chrome.tabs.getCurrent(), chrome.tabs.query({}), chrome.tabGroups.query({}),
-      chrome.storage.local.get(['deferred', 'viewMode']),
+      chrome.storage.local.get(['deferred', 'viewMode', 'closeSound']),
     ]);
     if (ticket !== revision || busy || !current || deferIfInteracting()) return;
     state.ownId = current.id;
@@ -79,6 +84,7 @@ async function refresh() {
       groups, current.windowId, home);
     state.saved = savedLists(storage.deferred);
     if (!state.mode) {
+      initFeedback(storage.closeSound);
       autoView = !['group', 'domain'].includes(storage.viewMode);
       state.mode = !autoView ? storage.viewMode :
         (state.snapshot.groups.size ? 'group' : 'domain');
@@ -104,6 +110,7 @@ function clearSelection() {
 }
 
 function navigate(route, groupId = null) {
+  state.siteOrder.clear();
   clearSelection();
   state.route = route;
   state.groupId = groupId;
@@ -114,6 +121,7 @@ function navigate(route, groupId = null) {
 }
 
 function changeView(mode) {
+  state.siteOrder.clear();
   autoView = false;
   state.mode = mode;
   clearSelection();
@@ -142,11 +150,7 @@ function pick(tab, shift) {
   state.anchor = tab.id;
 }
 
-async function command(cmd, details = {}) {
-  if (busy) return;
-  busy = true;
-  revision++;
-  document.body.classList.add('busy');
+async function send(cmd, details) {
   try {
     const response = await chrome.runtime.sendMessage({ cmd, ...details });
     if (response?.error) {
@@ -155,11 +159,22 @@ async function command(cmd, details = {}) {
       return;
     }
     if (!response?.result) throw new Error('No response');
-    clearSelection();
     return response.result;
   } catch (error) {
     console.error('Tab Out', error);
     notify('操作未完成，请刷新后重试');
+  }
+}
+
+async function command(cmd, details = {}) {
+  if (busy) return;
+  busy = true;
+  revision++;
+  document.body.classList.add('busy');
+  try {
+    const result = await send(cmd, details);
+    if (result) clearSelection();
+    return result;
   } finally {
     busy = false;
     document.body.classList.remove('busy');
@@ -172,26 +187,95 @@ async function reopen(items) {
   if (result) notify(result.partial ? '部分页面未能恢复到原组' : `已重新打开 ${result.count} 个标签页`);
 }
 
-async function closeTabs(tabs, cmd = 'close', batch = false) {
-  const single = !batch && tabs.length === 1 && cmd === 'close';
-  const closing = single ? tabs : tabs.filter(t => !protection(t));
-  if (!closing.length) return notify('没有可关闭的标签页');
-  const guard = single ? protection(tabs[0]) : '';
-  const kept = tabs.length - closing.length;
-  // 在确认前冻结保留名单，不能把后来新开的同址页当成原来那一份。
-  const keepers = cmd === 'dedup' ? view.sets.flatMap(set => set.keep.map(tabRef)) : [];
-  if (!single || guard) {
-    const title = cmd === 'dedup' ? `清理 ${closing.length} 个重复副本？`
-      : guard ? `关闭${guard}？` : `关闭 ${closing.length} 个标签页？`;
-    const note = cmd === 'dedup' ? '仅关闭下列副本，每个窗口的每个标签组内都会保留原页。'
-      : guard === '窗口最后一页' ? '这个窗口也会关闭。'
-      : (kept ? `另有 ${kept} 个受保护的标签页会保留。` : '') + '重新打开只能恢复网址，未保存的内容可能丢失。';
-    if (!await confirmTabs(state.snapshot, { title, tabs: closing, note, accept: cmd === 'dedup' ? '清理副本' : '关闭标签页', danger: true })) return;
+function holdSiteOrder() {
+  if (state.mode !== 'domain' || state.route !== 'all' || state.siteOrder.size) return;
+  for (const block of view.blocks.values()) {
+    const id = block.tabs[0].windowId;
+    if (!state.siteOrder.has(id)) state.siteOrder.set(id, new Map());
+    const order = state.siteOrder.get(id);
+    order.set(block.id, order.size);
   }
-  const result = await command(cmd, { refs: closing.map(tabRef), confirmed: guard || null, keepers });
-  if (!result) return;
-  const label = cmd === 'dedup' ? `已清理 ${result.count} 个副本` : `已关闭 ${result.count} 个标签页`;
-  notify(label + (result.kept ? `，另有 ${result.kept} 个未关闭` : ''), '重新打开', () => reopen(result.items));
+}
+
+// 连点期间保留第一下之前的顺序。后续的标签会向前补位，不能直接复用补位后的 index。
+function startBatch(cmd, control) {
+  const now = performance.now();
+  if (!recent || recent.cmd !== cmd || now - recent.last > 1800 || recent.restore ||
+      (!recent.pending && $('#toast').hidden)) {
+    const positions = new Map(state.snapshot.rows.map(t => {
+      const start = state.snapshot.groups.get(t.groupId)?.start;
+      return [t.id, { index: t.index, offset: start === undefined ? undefined : t.index - start }];
+    }));
+    recent = { cmd, positions, items: [], pending: 0, kept: 0 };
+  }
+  recent.last = now;
+  recent.avoidBottom = control.getBoundingClientRect().bottom > innerHeight - 115;
+  recent.pending++;
+  return recent;
+}
+
+function finishBatch(batch, result, count) {
+  batch.pending--;
+  if (result) {
+    batch.kept += result.kept;
+    for (const item of result.items) {
+      const position = batch.positions.get(item.sourceId);
+      if (position) {
+        item.index = position.index;
+        if (item.group && Number.isFinite(position.offset)) item.group.offset = position.offset;
+      }
+      batch.items.push(item);
+    }
+  } else batch.kept += count;
+  if (!batch.pending && !batch.items.length && recent === batch) recent = null;
+  if (batch.pending || !batch.items.length) return;
+  if (batch.restore) return reopen(batch.items);
+  if (batch !== recent) return;
+  const label = batch.cmd === 'dedup' ? `已清理 ${batch.items.length} 个副本` : `已关闭 ${batch.items.length} 个标签页`;
+  notify(label + (batch.kept ? `，另有 ${batch.kept} 个未关闭` : ''), '重新打开', () => {
+    batch.restore = true;
+    if (!batch.pending) reopen(batch.items);
+  }, batch.avoidBottom);
+  // 恢复信息只在当前页面短暂保留，不写浏览历史。
+  clearTimeout(batch.timer);
+  batch.timer = setTimeout(() => { if (recent === batch) recent = null; }, 12000);
+}
+
+async function closeTabs(tabs, control, cmd = 'close') {
+  const single = cmd === 'single';
+  const closing = tabs.filter(t => !state.closing.has(t.id) && !t.pendingUrl && (single || !protection(t)));
+  if (!closing.length) return;
+  const guard = single ? protection(closing[0]) : '';
+  if (single && closing[0].alone && !await confirmTabs(state.snapshot, {
+    title: '关闭窗口最后一页？', tabs: closing, note: '这个窗口也会关闭。', accept: '关闭窗口', danger: true,
+  })) return;
+  const type = single ? 'close' : cmd;
+  const keepers = type === 'dedup' ? view.sets.flatMap(set => set.keep.map(tabRef)) : [];
+  const target = single ? control.closest('.tab-row') :
+    closing.length === tabs.length && control.closest('.block');
+  const celebrate = prepareClose(control, target || control);
+  const refocus = single && control.matches(':focus-visible') && target ?
+    [...target.closest('.rows').querySelectorAll('.tab-row')].map(row => row.dataset.id) : [];
+  const batch = startBatch(type, control);
+  holdSiteOrder();
+  if (!single) clearSelection();
+  ++revision;
+  // 只锁定被点中的 ID。画面先补位，后台串行核验；失败时按 Chrome 实况回填。
+  for (const t of closing) state.closing.add(t.id);
+  draw();
+  if (refocus.length) {
+    const index = refocus.indexOf(String(closing[0].id));
+    const next = refocus[index + 1] ?? refocus[index - 1];
+    if (next) document.querySelector(`.tab-row[data-id="${next}"] .row-close`)?.focus({ preventScroll: true });
+  }
+  const result = await send(type, { refs: closing.map(tabRef), confirmed: guard || null, keepers });
+  const removed = new Set(result?.items.map(t => t.sourceId));
+  state.snapshot.rows = state.snapshot.rows.filter(t => !removed.has(t.id));
+  for (const t of closing) state.closing.delete(t.id);
+  if (removed.size !== closing.length) draw();
+  finishBatch(batch, result, closing.length);
+  schedule();
+  if (result) celebrate(result.count);
 }
 
 async function saveTabs(tabs, batch = false) {
@@ -248,11 +332,10 @@ async function dissolve(tabs, group) {
 
 function blockMenu(trigger, block) {
   const { tabs, group } = block;
-  const available = tabs.filter(t => !protection(t));
   const extras = tabs.filter(t => view.copies.has(t.id));
   const fullGroup = group && !state.query && !group.missing;
   openMenu(trigger, [
-    fullGroup && state.route !== 'group' && ['编辑标签组', 'edit', () => edit(group)],
+    fullGroup && ['编辑标签组', 'edit', () => edit(group)],
     ['选择这 ' + tabs.length + ' 个标签页', 'select', () => {
       state.selecting = true;
       draw();
@@ -260,9 +343,8 @@ function blockMenu(trigger, block) {
     }],
     tabs.every(t => !t.pinned && !t.pendingUrl) && ['移至标签组…', 'move', () => move(tabs)],
     ['保存到稍后看…', 'bookmark', () => saveTabs(tabs, true)],
-    extras.length && ['清理 ' + extras.length + ' 个副本…', 'duplicate', () => closeTabs(extras, 'dedup', true)],
+    extras.length && ['清理 ' + extras.length + ' 个副本', 'duplicate', () => closeTabs(extras, trigger, 'dedup')],
     fullGroup && ['移出分组，保留网页…', 'ungroup', () => dissolve(tabs, group)],
-    available.length && ['关闭 ' + available.length + ' 个标签页…', 'close', () => closeTabs(tabs, 'close', true), 'danger'],
   ]);
 }
 
@@ -298,19 +380,21 @@ function dispatch(event) {
       if (state.expanded.has(block.key)) state.expanded.delete(block.key);
       else state.expanded.add(block.key);
       return draw();
-    case 'close': return closeTabs([tab]);
+    case 'close': return closeTabs([tab], control, 'single');
+    case 'close-block': return closeTabs(block.tabs, control);
+    case 'sweep': return closeTabs(view.results, control);
+    case 'close-window-tabs': return closeTabs(view.results.filter(t => t.windowId === Number(control.dataset.window)), control);
     case 'save': return saveTabs([tab]);
     case 'move': return move([tab]);
     case 'menu': return blockMenu(control, block);
-    case 'close-picked': return closeTabs(view.selected, 'close', true);
+    case 'close-picked': return closeTabs(view.selected, control);
     case 'save-picked': return saveTabs(view.selected, true);
     case 'move-picked': return move(view.selected);
-    case 'edit-group': return edit(view.group);
     case 'keep':
       state.preferred.set(block.duplicates.key, tab.id);
       return draw();
     case 'clean':
-    case 'clean-block': return closeTabs((block?.tabs || view.results).filter(t => view.copies.has(t.id)), 'dedup', true);
+    case 'clean-block': return closeTabs((block?.tabs || view.results).filter(t => view.copies.has(t.id)), control, 'dedup');
     case 'archive':
     case 'unarchive':
     case 'dismiss': return savedAction(action, tab);
@@ -324,27 +408,62 @@ function dispatch(event) {
       clearSelection();
       draw();
       return $('#search').focus();
-    case 'extras': return command('dashboards', { refs: view.dashboards.map(tabRef) }).then(result => {
-      if (result) notify(`已关闭 ${result.count} 个多余的 Tab Out 页`);
-    });
+    case 'extras': {
+      const celebrate = prepareClose(control, control.closest('.extras'));
+      return command('dashboards', { refs: view.dashboards.map(tabRef) }).then(result => {
+        if (result) {
+          celebrate(result.count);
+          notify(`已关闭 ${result.count} 个多余的 Tab Out 页`);
+        }
+      });
+    }
   }
 }
 
 document.addEventListener('click', dispatch);
 
+// 浏览器只会给同一棵 DOM 上的按下和松开发出 click / auxclick。
+// 来自上一次关闭的刷新不能在两次事件之间换掉当前按钮。
+document.addEventListener('pointerdown', event => {
+  if (event.button <= 1 && event.target.closest('.tab-row, button')) pressedPointer = event.pointerId;
+}, true);
+function releasePointer(event) {
+  if (pressedPointer == null || (event.pointerId != null && event.pointerId !== pressedPointer)) return;
+  pressedPointer = null;
+  if (deferredRefresh) schedule();
+}
+document.addEventListener('pointerup', releasePointer, true);
+document.addEventListener('pointercancel', releasePointer, true);
+window.addEventListener('blur', releasePointer);
+
+// Windows 在按下中键时启动自动滚动。只拦截打开的标签行，正常滚轮与页面其余区域不受影响。
+function middleClick(event) {
+  if (event.button !== 1 || !view || view.isSaved) return;
+  const row = event.target.closest('.tab-row');
+  if (!row) return;
+  event.preventDefault();
+  const tab = view.data.get(row.dataset.id);
+  if (event.type === 'auxclick' && tab && !busy) closeTabs([tab], row, 'single');
+}
+$('#board').addEventListener('mousedown', middleClick);
+$('#board').addEventListener('auxclick', middleClick);
+
 function clearSearch() {
+  state.siteOrder.clear();
   state.query = $('#search').value = '';
   draw();
   $('#search').focus();
 }
 
 $('#search').addEventListener('input', event => {
+  state.siteOrder.clear();
   state.query = event.target.value.trim();
   window.scrollTo(0, 0);
   draw();
 });
 
 $('#windows').addEventListener('change', event => {
+  state.siteOrder.clear();
   state.scope = Number(event.target.value) || null;
   clearSelection();
   if (!['all', 'duplicates'].includes(state.route)) {
@@ -449,6 +568,7 @@ for (const event of [
   chrome.tabGroups.onCreated, chrome.tabGroups.onMoved, chrome.tabGroups.onUpdated, chrome.tabGroups.onRemoved,
 ]) event.addListener(schedule);
 chrome.tabs.onUpdated.addListener((id, changes, current) => {
+  if (id === state.ownId && !changes.url) return;
   const tab = view?.data.get(String(id));
   if (tab && !view.isSaved && !state.query && !document.hidden && sameTab(tab, current) &&
       Object.keys(changes).every(k => k === 'title' || k === 'favIconUrl')) {

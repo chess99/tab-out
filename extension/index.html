@@ -14,7 +14,10 @@
       <div class="brand"><img src="icons/icon128.png" width="40" height="40" alt="">Tab Out</div>
       <nav id="destinations" aria-label="标签页"></nav>
       <nav id="groups" aria-label="标签组"></nav>
-      <button type="button" id="keys" data-action="help">快捷键</button>
+      <div class="rail-footer">
+        <button type="button" id="keys" data-action="help">快捷键</button>
+        <button type="button" id="sound" class="tool" aria-label="关页音效" aria-pressed="true"></button>
+      </div>
     </aside>
 
     <main aria-label="标签页列表">
@@ -27,6 +30,7 @@
           <select id="windows" aria-label="窗口范围"></select>
         </label>
         <button class="button" id="choose" data-action="select" aria-pressed="false" disabled>多选</button>
+        <button class="button sweep" id="sweep" data-action="sweep" hidden></button>
       </div>
       <div id="heading" class="heading"></div>
       <div id="board" aria-busy="true"></div>

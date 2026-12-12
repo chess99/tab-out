@@ -19,10 +19,9 @@ test('the upstream local rule format still handles manual groups and landing pag
   await p.locator('.block.custom').getByText('资料库').waitFor();
   assert.equal(await at(p.locator('.block.home'), home).count(), 1);
   assert.equal(await at(p.locator('.block.custom'), research).count(), 1);
-  await action(p.locator('.block.custom'), 'menu').click();
-  await p.getByRole('menuitem', { name: /关闭 1 个/ }).click();
-  await p.locator('dialog .primary').click();
+  await action(p.locator('.block.custom'), 'close-block').click();
   await at(p, research).waitFor({ state: 'detached' });
+  await verifyEventually(async () => (await f.tabs()).some(t => t.id === research), false);
   for (const id of [home, misc]) assert.ok((await f.tabs()).some(tab => tab.id === id));
 });
 
@@ -65,7 +64,7 @@ test('small and large windows keep actions reachable, including dialogs and the 
       });
     });
     assert.equal(visible, true, 'width ' + width);
-    await p.locator('[data-action=close-picked]').click();
+    await p.locator('[data-action=save-picked]').click();
     await p.locator('dialog[open]').waitFor();
     assert.equal(await p.locator('dialog').evaluate(el => el.scrollWidth <= el.clientWidth), true);
     await p.keyboard.press('Escape');
