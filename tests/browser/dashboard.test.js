@@ -31,6 +31,44 @@ test('Chrome new tab, toolbar, dashboard duplicates, web-only count and keyboard
   assert.equal((await f.tabs()).length, 3);
 });
 
+test('pinned tabs keep their positions and close targets when save appears at the wrap boundary', async t => {
+  const f = await setup(t, { width: 1440 });
+  const p = f.page;
+  const titles = ['任务清单', '一条需要截断的很长很长的标签页标题', 'example.com', '文档中心', 'Sitemaps'];
+  await f.add(titles.map((title, i) => ({ title, url: 'https://lab.test/' + i, pinned: true })));
+  await f.api(() => chrome.storage.local.set({ viewMode: 'group' }));
+  await f.show();
+  const rows = p.locator('.pinned .tab-row');
+  const last = rows.last();
+  await last.waitFor();
+  // 按实际字体测量，让最后一项刚好能放下。
+  await last.evaluate(row => {
+    const list = row.parentElement;
+    const width = row.getBoundingClientRect().right - list.getBoundingClientRect().left;
+    list.style.flex = '0 0 ' + Math.ceil(width) + 'px';
+  });
+  const layout = () => rows.evaluateAll(items => items.map(row => {
+    const { x, y, width } = row.getBoundingClientRect();
+    const title = row.querySelector('.row-title').getBoundingClientRect();
+    return [x, y, width, title.x, title.width, row.querySelector('.row-close').getBoundingClientRect().x];
+  }));
+  const initial = await layout();
+  assert.equal(new Set(initial.map(item => item[1])).size, 1);
+  for (const row of await rows.all()) {
+    await row.hover();
+    assert.deepEqual(await layout(), initial);
+  }
+  const save = action(last, 'save');
+  await save.hover();
+  assert.deepEqual(await layout(), initial);
+  await p.mouse.move(0, 0);
+  await last.locator('.tab-main').focus();
+  await p.keyboard.press('Tab');
+  assert.ok(await save.evaluate(button => button.matches(':focus-visible')));
+  assert.equal(await last.locator('.row-actions').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.deepEqual(await layout(), initial);
+});
+
 test('multiple windows separate duplicate sets and protect a lone tab during bulk close', async t => {
   const f = await setup(t);
   const p = f.page;

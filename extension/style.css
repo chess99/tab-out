@@ -505,19 +505,19 @@ button.block-title:hover { color: var(--accent); }
 .pinned:not(.detail) .rows::before, .pinned:not(.detail) .row-meta { display: none; }
 .pinned:not(.detail) .tab-row {
   min-width: min(132px, 100%);
-  max-width: min(218px,100%);
+  max-width: clamp(184px, 20%, 218px);
   background: var(--surface);
   border: 1px solid var(--rule);
 }
 .pinned:not(.detail) .tab-row.selected { background: var(--accent-bg); }
-.pinned:not(.detail) .tab-main { padding: 8px 11px; gap: 8px; }
+.pinned:not(.detail) .tab-main { padding: 8px 4px 8px 9px; gap: 6px; }
 .pinned:not(.detail) .row-title { font-size: 13px; }
 .pinned:not(.detail) .row-close { width: 27px; height: 27px; }
-.pinned:not(.detail) .row-actions { right: 33px; }
-.pinned:not(.detail) .row-actions { background: var(--surface); box-shadow: -9px 0 10px var(--surface); }
+/* 固定标签按内容换行，书签始终占位，悬停和键盘聚焦只改变可见性。 */
+.pinned:not(.detail) .row-actions { position: static; background: transparent; box-shadow: none; }
 .pinned:not(.detail) .flags:empty { display: none; }
-.pinned:not(.detail) .tab-row:hover .row-actions .tool:hover { background: var(--over); }
-.pinned:not(.detail) .tab-row:hover .row-actions .danger:hover { background: var(--danger-bg); }
+.pinned:not(.detail) .row-actions .tool:hover { background: var(--over); }
+.pinned:not(.detail) .tab-row:is(:hover, :focus-within) { border-color: var(--line); }
 .expand { font-size: 12px; color: var(--sub); margin: 4px 16px 0; padding: 6px 4px; }
 .expand:hover { color: var(--accent); }
 .expand .icon { width: 14px; height: 14px; }
@@ -761,8 +761,9 @@ dialog::backdrop { background: #15131055; }
 }
 @media (hover: hover) {
   .tab-row:has(.row-actions):is(:hover, :focus-within) .flags { display: none; }
-  .tab-row:has(.row-actions):is(:hover, :focus-within) .tab-main { padding-right: 68px; }
-  .tab-row:has(.row-actions button:only-child):is(:hover, :focus-within) .tab-main { padding-right: 40px; }
+  :where(.tab-row:has(.row-actions):is(:hover, :focus-within)) .tab-main { padding-right: 68px; }
+  :where(.tab-row:has(.row-actions button:only-child):is(:hover, :focus-within)) .tab-main { padding-right: 40px; }
+  .pinned:not(.detail) .row-actions .tool { width: 26px; height: 27px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .nav-item:hover, .tool:hover, .button:hover { transition: background-color 100ms ease; }
