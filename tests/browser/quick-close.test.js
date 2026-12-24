@@ -194,7 +194,8 @@ test('a successful close produces a real Web Audio signal and a bounded, tempora
 });
 
 test('a refresh between press and release cannot replace a close control or lose keyboard focus', async t => {
-  const f = await setup(t);
+  // 单列连续关闭四页，跨列时只允许同列的下一页接住点击。
+  const f = await setup(t, { width: 540 });
   const p = f.page;
   const ids = await f.add(pages('a','b','c','d','e','f'));
   await f.show();
@@ -217,6 +218,129 @@ test('a refresh between press and release cannot replace a close control or lose
   assert.ok(await action(at(p, ids[5]), 'close').evaluate(el => document.activeElement === el));
 });
 
+test('rapid clicks refill only the current column and stop at its end, including after a refresh', async t => {
+  const f = await setup(t, { width: 1430 });
+  const p = f.page;
+  const ids = await f.add(pages('a','b','c','d','e','f','g','h','i'));
+  await f.api(() => chrome.storage.local.set({ viewMode: 'group' }));
+  await f.show();
+  const close = i => action(at(p, ids[i]), 'close');
+  const point = await hitPoint(close(0));
+  const other = await hitPoint(close(1));
+  assert.equal((await hitPoint(close(3))).x, point.x);
+  assert.notEqual(other.x, point.x);
+  for (const i of [0, 3, 6]) {
+    assert.deepEqual(await hitPoint(close(i)), point);
+    assert.deepEqual(await hitPoint(close(1)), other);
+    await p.mouse.click(point.x, point.y);
+    await at(p, ids[i]).waitFor({ state: 'detached' });
+    if (i === 0) {
+      await p.getByText('已关闭 1 个标签页').waitFor();
+      await p.waitForTimeout(250);
+    }
+  }
+  // 同一列清空后，下一击不应落到隔壁列的标签上。
+  await p.mouse.click(point.x, point.y);
+  await p.getByText('已关闭 3 个标签页').waitFor();
+  assert.deepEqual(await hitPoint(close(1)), other);
+  assert.deepEqual((await f.tabs()).filter(t => ids.includes(t.id)).map(t => t.id), ids.filter((_, i) => i % 3));
+  await p.mouse.move(2, 2);
+  await p.waitForFunction(() => document.querySelector('.loose').style.minHeight === '');
+  await verifyEventually(async () => (await hitPoint(close(1))).y, other.y);
+  await p.locator('#toast .undo').click();
+  await verifyEventually(async () => (await f.tabs()).filter(t => t.url.startsWith('https:')).map(t => t.url),
+    pages('a','b','c','d','e','f','g','h','i').map(t => t.url));
+});
+
+test('a closed group holds its space while aiming, then the group underneath slides into it', async t => {
+  const f = await setup(t, { width: 1150 });
+  const p = f.page;
+  const ids = await f.add(pages('a','b','c','d','e','f','g','h'));
+  const groups = [];
+  for (let i = 0; i < 4; i++) groups.push(await f.group(ids.slice(2*i, 2*i+2), '项目 ' + i, 'blue'));
+  await f.show();
+  const card = i => groupCard(p, groups[i]);
+  const top = await card(0).boundingBox();
+  const side = await card(1).boundingBox();
+  const below = await card(2).boundingBox();
+  assert.equal(top.x, below.x);
+  assert.ok(below.y > top.y);
+  const release = await holdClose(p);
+  await action(card(0), 'close-block').click();
+  const slot = p.locator('.close-slot');
+  assert.deepEqual(await slot.boundingBox(), top);
+  assert.equal(await slot.locator('button').count(), 0);
+  assert.equal(await slot.locator('.icon').isVisible(), false);
+  await action(card(1), 'close-block').hover();
+  await release();
+  await p.getByText('已关闭 2 个标签页').waitFor();
+  await slot.locator('.icon').waitFor();
+  await p.waitForTimeout(780);
+  assert.deepEqual(await card(1).boundingBox(), side);
+  assert.deepEqual(await card(2).boundingBox(), below);
+  await p.mouse.move(1, 1);
+  await p.waitForFunction(() => document.querySelectorAll('.block')[0]?.getAnimations().length);
+  await slot.waitFor({ state: 'detached' });
+  await verifyEventually(() => card(2).boundingBox(), top);
+  assert.deepEqual(await card(1).boundingBox(), side);
+  assert.equal(await p.locator('dialog[open]').count(), 0);
+  await p.locator('#toast .undo').click();
+  await p.getByText('已重新打开 2 个标签页').waitFor();
+  await verifyEventually(() => p.locator('.block.group').count(), 4);
+});
+
+test('pressing a moving close target keeps it in place until release and closes exactly that tab', async t => {
+  const f = await setup(t, { width: 920 });
+  const p = f.page;
+  const ids = await f.add(pages('a', 'b', 'c', 'd'));
+  const groups = [];
+  for (const id of ids) groups.push(await f.group([id], '项目 ' + id, 'green'));
+  await f.show();
+  await action(groupCard(p, groups[0]), 'close-block').click();
+  await p.mouse.move(1, 1);
+  // 放慢收拢动画，确定按下时按钮仍在移动。
+  await p.waitForFunction(() => {
+    const move = document.querySelector('.block')?.getAnimations()[0];
+    if (!move) return false;
+    for (const animation of document.querySelector('#board').getAnimations({ subtree: true })) {
+      animation.playbackRate = .05;
+    }
+    return true;
+  });
+  const moving = action(at(p, ids[2]), 'close');
+  const point = await hitPoint(moving);
+  await p.mouse.move(point.x, point.y);
+  await p.mouse.down();
+  const pressed = await hitPoint(moving);
+  await p.waitForTimeout(260);
+  assert.deepEqual(await hitPoint(moving), pressed);
+  await p.mouse.up();
+  await at(p, ids[2]).waitFor({ state: 'detached' });
+  await verifyEventually(async () => (await f.tabs()).filter(t => ids.includes(t.id)).map(t => t.id), [ids[1], ids[3]]);
+});
+
+test('pinned chips retain their slots, view changes cancel holds and reduced motion skips all slides', async t => {
+  const f = await setup(t);
+  const p = f.page;
+  const [first, second] = await f.add(pages('one','two','three').map(entry => ({ ...entry, pinned: true })));
+  await f.add(pages('loose'));
+  await f.api(() => chrome.storage.local.set({ viewMode: 'group' }));
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await f.show();
+  const point = await hitPoint(action(at(p, second), 'close'));
+  await action(at(p, first), 'close').click();
+  assert.deepEqual(await hitPoint(action(at(p, second), 'close')), point);
+  await p.mouse.move(0, 0);
+  await p.locator('.pin-space').waitFor({ state: 'detached' });
+  assert.ok((await hitPoint(action(at(p, second), 'close'))).x < point.x);
+  assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+  await action(at(p, second), 'close').click();
+  await p.locator('.pin-space').waitFor();
+  await p.locator('[data-mode=domain]').click();
+  assert.equal(await p.locator('.pin-space,.close-slot').count(), 0);
+  assert.equal(await p.locator('.tab-row').count(), 2);
+});
+
 test('single click on the group detail toolbar keeps a sibling window intact', async t => {
   const f = await setup(t);
   const p = f.page;
@@ -233,8 +357,11 @@ test('single click on the group detail toolbar keeps a sibling window intact', a
   await verifyEventually(async () => (await f.tabs()).filter(t=>ids.includes(t.id)).map(t=>t.id), [ids[3]]);
   assert.equal((await f.tabs()).find(t => t.id === sibling).windowId, other.id);
   assert.equal(await p.locator('#sweep').isVisible(), false);
+  const before = await at(p, sibling).boundingBox();
   await action(p.locator('.window-heading').filter({hasText:'当前窗口'}), 'close-window-tabs').click();
   await verifyEventually(async () => (await f.tabs()).some(t => ids.includes(t.id)), false);
+  await p.locator('#scope').waitFor({ state: 'hidden' });
+  assert.deepEqual(await at(p, sibling).boundingBox(), before);
   assert.ok((await f.tabs()).some(t => t.id === sibling));
 });
 

@@ -84,17 +84,17 @@ function confetti(x, y, many) {
   for (let i = 0; i < (many ? 30 : 17); i++) {
     const piece = el('i');
     const round = Math.random() > 0.5;
-    const size = 5 + Math.random() * 6;
+    const size = (many ? 4 : 3) + Math.random() * (many ? 5 : 3);
     piece.style.width = size + 'px';
     piece.style.height = (round ? size : size * 0.68) + 'px';
     piece.style.borderRadius = round ? '50%' : '1px';
     piece.style.backgroundColor = colors[i % colors.length];
     burst.append(piece);
     const angle = Math.random() * Math.PI * 2;
-    const speed = (60 + Math.random() * 120) * (many ? 1.35 : 1);
+    const speed = (45 + Math.random() * 65) * (many ? 1.45 : 1);
     const vx = Math.cos(angle) * speed;
-    const vy = Math.sin(angle) * speed - 80;
-    const duration = 700 + Math.random() * 200;
+    const vy = Math.sin(angle) * speed - (many ? 70 : 38);
+    const duration = (many ? 520 : 310) + Math.random() * 100;
     const frames = Array.from({ length: 13 }, (_, j) => {
       const p = j / 12;
       const t = p * duration / 1000;
@@ -108,7 +108,7 @@ function confetti(x, y, many) {
   setTimeout(() => {
     burst.remove();
     bursts = bursts.filter(b => b !== burst);
-  }, 920);
+  }, many ? 640 : 430);
 }
 
 // 只复制视觉轮廓，不保留可点击控件或等待动画结束。下一行可以马上接住鼠标。
@@ -119,13 +119,16 @@ export function prepareClose(control, departing) {
   const y = box ? box.top + box.height / 2 : innerHeight / 2;
   const rect = departing?.getBoundingClientRect();
   if (rect && !lessMotion.matches) {
-    const flash = el('div', 'close-flash');
+    const single = departing.matches('.tab-row');
+    const flash = el('div', single ? 'close-flash pulse' : 'close-flash');
     flash.setAttribute('aria-hidden', 'true');
-    Object.assign(flash.style, {
+    Object.assign(flash.style, single ? { left: x - 10 + 'px', top: y - 10 + 'px' } : {
       left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px',
     });
     document.body.append(flash);
-    const animation = flash.animate([
+    const animation = flash.animate(single ? [
+      { transform: 'scale(.5)', opacity: .9 }, { transform: 'scale(2)', opacity: 0 },
+    ] : [
       { transform: 'scale(1)', opacity: 0.65 }, { transform: 'scale(.8)', opacity: 0 },
     ], { duration: 170, easing: 'ease-out' });
     animation.onfinish = animation.oncancel = () => flash.remove();

@@ -6,6 +6,7 @@ import { render, selection, updateMetadata } from './board.js';
 import { $, button, el, icon, notify, openMenu } from './ui.js';
 import { chooseGroup, confirmTabs, editGroup, showHelp } from './dialogs.js';
 import { initFeedback, prepareClose } from './feedback.js';
+import { closeLayout } from './close-layout.js';
 
 const home = chrome.runtime.getURL(DASHBOARD);
 const state = {
@@ -23,6 +24,8 @@ let deferredRefresh = false;
 let autoView = true;
 let recent;
 let pressedPointer;
+const layout = closeLayout($('#board'), draw, () => pressedPointer != null || dragging || busy ||
+  state.closing.size || !$('#menu').hidden || $('#dialog').open);
 
 $('.search').prepend(icon('search'));
 $('#scope').prepend(icon('window'));
@@ -45,8 +48,9 @@ function rememberFocus() {
   };
 }
 
-function draw() {
+function draw(reason) {
   if (!state.snapshot) return;
+  const previous = layout.before(reason);
   const refocus = rememberFocus();
   const { windowIds } = state.snapshot;
   const rows = state.snapshot.rows.filter(t => !state.closing.has(t.id));
@@ -57,6 +61,7 @@ function draw() {
     state.route = 'all';
   }
   view = render(state);
+  layout.after(view, previous);
   for (const id of state.selected) if (!view.visibleIds.has(id)) state.selected.delete(id);
   document.body.classList.toggle('selecting', state.selecting);
   refocus?.();
@@ -72,6 +77,7 @@ async function refresh() {
   clearTimeout(timer);
   timer = null;
   if (document.hidden || busy || state.closing.size || deferIfInteracting()) return;
+  if (layout.moving) return schedule();
   const ticket = ++revision;
   try {
     const [current, tabs, groups, storage] = await Promise.all([
@@ -89,7 +95,8 @@ async function refresh() {
       state.mode = !autoView ? storage.viewMode :
         (state.snapshot.groups.size ? 'group' : 'domain');
     }
-    draw();
+    draw('refresh');
+    layout.schedule();
   } catch (error) {
     if (ticket !== revision) return;
     console.error('Tab Out', error);
@@ -255,24 +262,28 @@ async function closeTabs(tabs, control, cmd = 'close') {
     closing.length === tabs.length && control.closest('.block');
   const celebrate = prepareClose(control, target || control);
   const refocus = single && control.matches(':focus-visible') && target ?
-    [...target.closest('.rows').querySelectorAll('.tab-row')].map(row => row.dataset.id) : [];
+    [...target.closest('.rows').querySelectorAll('.tab-row')] : [];
+  const column = refocus.filter(row => row.offsetLeft === target.offsetLeft);
   const batch = startBatch(type, control);
   holdSiteOrder();
+  layout.begin(view, closing);
   if (!single) clearSelection();
   ++revision;
   // 只锁定被点中的 ID。画面先补位，后台串行核验；失败时按 Chrome 实况回填。
   for (const t of closing) state.closing.add(t.id);
-  draw();
+  draw('close');
   if (refocus.length) {
-    const index = refocus.indexOf(String(closing[0].id));
-    const next = refocus[index + 1] ?? refocus[index - 1];
-    if (next) document.querySelector(`.tab-row[data-id="${next}"] .row-close`)?.focus({ preventScroll: true });
+    const list = column.length > 1 ? column : refocus;
+    const index = list.indexOf(target);
+    const next = list[index + 1] ?? list[index - 1];
+    if (next) document.querySelector(`.tab-row[data-id="${next.dataset.id}"] .row-close`)?.focus({ preventScroll: true });
   }
   const result = await send(type, { refs: closing.map(tabRef), confirmed: guard || null, keepers });
   const removed = new Set(result?.items.map(t => t.sourceId));
   state.snapshot.rows = state.snapshot.rows.filter(t => !removed.has(t.id));
   for (const t of closing) state.closing.delete(t.id);
-  if (removed.size !== closing.length) draw();
+  if (removed.size !== closing.length && !deferIfInteracting()) draw();
+  if (!state.closing.size && removed.size === closing.length) layout.confirm();
   finishBatch(batch, result, closing.length);
   schedule();
   if (result) celebrate(result.count);
@@ -425,11 +436,15 @@ document.addEventListener('click', dispatch);
 // 浏览器只会给同一棵 DOM 上的按下和松开发出 click / auxclick。
 // 来自上一次关闭的刷新不能在两次事件之间换掉当前按钮。
 document.addEventListener('pointerdown', event => {
-  if (event.button <= 1 && event.target.closest('.tab-row, button')) pressedPointer = event.pointerId;
+  if (event.button <= 1 && event.target.closest('.tab-row, button')) {
+    pressedPointer = event.pointerId;
+    layout.pause();
+  }
 }, true);
 function releasePointer(event) {
   if (pressedPointer == null || (event.pointerId != null && event.pointerId !== pressedPointer)) return;
   pressedPointer = null;
+  layout.resume();
   if (deferredRefresh) schedule();
 }
 document.addEventListener('pointerup', releasePointer, true);
@@ -523,6 +538,7 @@ function dropTarget(e) {
 
 function endDrag() {
   dragging = null;
+  layout.idle();
   document.querySelectorAll('.drag-source,.drop-target').forEach(node => node.classList.remove('drag-source', 'drop-target'));
   schedule();
 }
@@ -582,7 +598,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 document.addEventListener('visibilitychange', schedule);
 for (const popup of [$('#menu'), $('#dialog')]) {
-  popup.addEventListener('close', () => { if (deferredRefresh) schedule(); });
+  popup.addEventListener('close', () => {
+    layout.idle();
+    if (deferredRefresh) schedule();
+  });
 }
 window.addEventListener('focus', schedule);
 

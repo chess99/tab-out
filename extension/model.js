@@ -204,6 +204,26 @@ export function sections(rows, mode, groups, rules, siteOrder = new Map()) {
   return blocks;
 }
 
+// 先沿原列向上补位。预览区新露出的页面填在列尾；收拢时只移动超出新网格的尾项。
+export function placeRows(slots, live, columns, compact) {
+  const remaining = new Set(live);
+  const placed = [];
+  const heights = Array(columns).fill(0);
+  for (let i = 0; i < slots.length; i++) {
+    if (!remaining.delete(slots[i])) continue;
+    const col = i % columns;
+    const dest = heights[col]++ * columns + col;
+    if (compact && dest >= live.length) remaining.add(slots[i]);
+    else placed[dest] = slots[i];
+  }
+  let next = 0;
+  for (const id of remaining) {
+    while (placed[next] !== undefined) next++;
+    placed[next++] = id;
+  }
+  return placed;
+}
+
 export function allowedTargets(refs, tabs) {
   const live = new Map(tabs.map(t => [t.id, t]));
   const matches = new Map();

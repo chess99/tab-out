@@ -362,7 +362,8 @@ function renderBoard(state, view) {
     const windows = groupBy(view.results, t => t.windowId);
     for (const [id, tabs] of windows) {
       if (state.snapshot.windowIds.length > 1 && !state.scope && !view.group) {
-        const label = el('h2', 'window-heading', icon('window'), windowName(state.snapshot, id), el('span', 'count', tabs.length));
+        const label = el('h2', 'window-heading', icon('window'), el('span', 'truncate', windowName(state.snapshot, id)),
+          el('span', 'count', tabs.length));
         if (state.route === 'all' && !state.selecting) {
           const close = quickClose(tabs, windowName(state.snapshot, id));
           if (close) {
@@ -385,6 +386,7 @@ function renderBoard(state, view) {
         : [{ id: state.route, kind: group ? 'group' : state.route, tabs, group,
           title: group ? groupTitle(group) : state.route === 'loose' ? '未分组' : '已固定' }];
       const grid = el('div', 'blocks');
+      grid.dataset.window = id;
       for (const block of blocks) {
         block.key = id + '/' + block.id;
         grid.append(blockNode(block, state, view));

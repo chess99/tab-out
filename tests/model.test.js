@@ -3,12 +3,23 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   address, allowedTargets, buildSnapshot, canDeduplicate, displayTitle, duplicates, groupTitle,
-  isDashboard, protection, queryMatches, savedLists, sections, siteFor, tabRef, webURL,
+  isDashboard, placeRows, protection, queryMatches, savedLists, sections, siteFor, tabRef, webURL,
 } from '../extension/model.js';
 
 const home = 'chrome-extension://example/index.html';
 const url = 'https://docs.test/a?q=1#part';
 const tab = (id, partial = {}) => ({ id, index: id, windowId: 1, groupId: -1, url, ...partial });
+
+test('column refill preserves neighbours, uses newly revealed previews and packs only overflow', () => {
+  const original = ['a','b','c','d','e','f'];
+  const rest = original.slice(1);
+  const held = placeRows(original, rest, 2, false);
+  assert.deepEqual([...held], ['c','b','e','d',undefined,'f']);
+  assert.deepEqual(placeRows(held, rest, 2, true), ['c','b','e','d','f']);
+  assert.deepEqual(placeRows(original, [...rest, 'g'], 2, false), ['c','b','e','d','g','f']);
+  assert.deepEqual(placeRows(held, ['b','d','f'], 2, true), ['d','b','f']);
+  assert.deepEqual(placeRows(original, [], 3, true), []);
+});
 
 test('only actionable web pages are counted, including local files', () => {
   for (const value of [undefined, '', 'xxx', 'chrome://settings', 'about:blank', 'data:text/plain,hello',
