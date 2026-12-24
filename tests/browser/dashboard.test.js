@@ -69,6 +69,50 @@ test('pinned tabs keep their positions and close targets when save appears at th
   assert.deepEqual(await layout(), initial);
 });
 
+test('switching views keeps one pinned strip with shared folding, search and protected counts', async t => {
+  const f = await setup(t, { width: 1440 });
+  const p = f.page;
+  const pins = pages('a','b','c','d','e').map((entry, i) => ({
+    ...entry, pinned: true, url: 'https://pin' + i + '.test/' + i,
+  }));
+  const regular = pages('one','two','three').map((entry, i) => ({
+    ...entry, url: 'https://pin' + i + '.test/page',
+  }));
+  const ids = await f.add([...pins, ...regular, ...pages('doc1','doc2')]);
+  await f.api(() => chrome.storage.local.set({ viewMode: 'group' }));
+  await f.show();
+  const strip = p.locator('.blocks > .pinned:first-child');
+  await strip.waitFor();
+  const positions = () => strip.locator('.tab-row').evaluateAll(rows => rows.map(row => {
+    const { x, y, width } = row.getBoundingClientRect();
+    return [row.dataset.id, x, y, width];
+  }));
+  const initial = await positions();
+  assert.equal(initial.length, 5);
+  await p.locator('[data-mode=domain]').click();
+  assert.deepEqual(await positions(), initial);
+  assert.equal(await p.locator('.tab-row').count(), ids.length);
+  assert.equal(await p.locator('.block.loose .block-title .count').textContent(), '3');
+  assert.equal(await action(p.locator('.block.loose'), 'close-block').textContent(), '关闭 3 个');
+  assert.equal(await p.locator('#sweep').textContent(), '关闭全部 5 个');
+  await action(strip, 'fold').click();
+  await p.locator('[data-mode=group]').click();
+  assert.equal(await action(strip, 'fold').getAttribute('aria-expanded'), 'false');
+  await p.locator('[data-mode=domain]').click();
+  await p.locator('#search').fill('pin0.test');
+  await at(strip, ids[0]).waitFor();
+  assert.equal(await p.locator('.tab-row').count(), 2);
+  assert.equal(await p.locator('#sweep').textContent(), '关闭匹配的 1 个');
+  await p.locator('#search').press('Escape');
+  assert.equal(await action(strip, 'fold').getAttribute('aria-expanded'), 'false');
+  await action(strip, 'fold').click();
+  assert.deepEqual(await positions(), initial);
+  await p.locator('#sweep').click();
+  await p.getByText('已关闭 5 个标签页').waitFor();
+  assert.deepEqual((await f.tabs()).filter(t => ids.includes(t.id)).map(t => t.id), ids.slice(0, 5));
+  assert.deepEqual(await positions(), initial);
+});
+
 test('multiple windows separate duplicate sets and protect a lone tab during bulk close', async t => {
   const f = await setup(t);
   const p = f.page;

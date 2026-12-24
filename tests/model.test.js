@@ -81,6 +81,23 @@ test('a new matching URL cannot stand in for a missing keeper', () => {
   assert.equal(canDeduplicate([tab(1, { audible: true })], keepers, [victim, tab(2)]), false);
 });
 
+test('both modes separate pins before classifying sites, homepages and custom groups', () => {
+  const pins = [
+    tab(1, { pinned: true, url: 'https://github.com/' }),
+    tab(2, { pinned: true, url: 'https://work.test/p' }),
+    tab(3, { pinned: true }),
+  ];
+  const rules = { custom: [{ hostname: 'work.test', groupKey: 'work' }] };
+  const rows = [...pins, tab(4)];
+  for (const mode of ['group', 'domain']) {
+    const blocks = sections(rows, mode, new Map(), rules);
+    assert.deepEqual(blocks.map(b => b.id), ['pinned', mode === 'group' ? 'loose' : 'other']);
+    assert.deepEqual(blocks[0].tabs, pins);
+    assert.deepEqual(blocks[1].tabs, [rows[3]]);
+    assert.deepEqual(sections(pins, mode, new Map(), rules), [blocks[0]]);
+  }
+});
+
 test('site mode keeps custom rules, landing pages, local files and ports distinct', () => {
   const rules = {
     home: [{ hostname: 'start.test', pathExact: ['/inbox'] }],

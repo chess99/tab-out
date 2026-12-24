@@ -166,8 +166,16 @@ export function siteFor(tab, rules = {}) {
   return { id: 'site:' + url.host, title: address(tab.url), kind: 'site' };
 }
 
-// 全局网站视图也按窗口分开；单页网站集中显示，避免每个网站都占一张卡片。
+// 每个窗口先分出固定页，两个视图共用同一个区块和折叠状态。
 export function sections(rows, mode, groups, rules, siteOrder = new Map()) {
+  const pinned = rows.filter(tab => tab.pinned);
+  const regular = pinned.length ? rows.filter(tab => !tab.pinned) : rows;
+  const blocks = regularSections(regular, mode, groups, rules, siteOrder);
+  if (pinned.length) blocks.unshift({ id: 'pinned', kind: 'pinned', title: '已固定', tabs: pinned });
+  return blocks;
+}
+
+function regularSections(rows, mode, groups, rules, siteOrder) {
   if (mode === 'domain') {
     const sites = new Map();
     for (const tab of rows) {
@@ -190,11 +198,10 @@ export function sections(rows, mode, groups, rules, siteOrder = new Map()) {
     });
     return blocks;
   }
-  const clusters = groupBy(rows, tab => tab.pinned ? 'pinned' : tab.groupId);
+  const clusters = groupBy(rows, tab => tab.groupId);
   const blocks = [];
-  if (clusters.has('pinned')) blocks.push({ id: 'pinned', kind: 'pinned', title: '已固定', tabs: clusters.get('pinned') });
   for (const [id, tabs] of clusters) {
-    if (id === 'pinned' || id === NO_GROUP) continue;
+    if (id === NO_GROUP) continue;
     const group = groups.get(id);
     blocks.push({ id: 'group:' + id, kind: 'group', title: groupTitle(group), tabs, group });
   }

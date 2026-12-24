@@ -197,6 +197,7 @@ async function reopen(items) {
 function holdSiteOrder() {
   if (state.mode !== 'domain' || state.route !== 'all' || state.siteOrder.size) return;
   for (const block of view.blocks.values()) {
+    if (block.kind === 'pinned') continue;
     const id = block.tabs[0].windowId;
     if (!state.siteOrder.has(id)) state.siteOrder.set(id, new Map());
     const order = state.siteOrder.get(id);
