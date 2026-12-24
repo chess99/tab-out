@@ -144,9 +144,10 @@ function heading(state, view) {
     right.append(switcher([['group', '标签组', 'group'], ['domain', '网站', 'globe']], state.mode, 'switch'));
   }
   const sweep = $('#sweep');
-  const canSweep = route === 'all' && !selecting && (state.scope || state.snapshot.windowIds.length === 1);
+  const canSweep = route === 'all' && (state.scope || state.snapshot.windowIds.length === 1);
   const label = canSweep && closeLabel(view.results, query ? '关闭匹配的' : '关闭全部');
   sweep.hidden = !label;
+  sweep.disabled = selecting;
   if (label) {
     sweep.replaceChildren(icon('close'), label);
     sweep.title = `${label}标签页，跳过固定、播放中、当前页和窗口最后一页`;

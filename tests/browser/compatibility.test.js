@@ -54,7 +54,12 @@ test('small and large windows keep actions reachable, including dialogs and the 
   for (const width of [320, 390, 524, 765, 912, 1330, 1680]) {
     await p.setViewportSize({ width, height: 740 });
     await p.emulateMedia({ colorScheme: width < 768 ? 'dark' : 'light', reducedMotion: 'reduce' });
-    await p.locator('#choose').click();
+    const toggle = p.locator('#choose');
+    const before = await toggle.boundingBox();
+    await toggle.click();
+    assert.equal(await toggle.textContent(), '取消');
+    assert.deepEqual(await toggle.boundingBox(), before, 'selection toggle moved at width ' + width);
+    assert.equal(await p.locator('#sweep').isVisible(), false);
     await p.locator('[data-action=pick-all]').click();
     const visible = await p.evaluate(() => {
       const elements = document.querySelectorAll('#tools button, #selection button, .block, .nav-item');
@@ -70,6 +75,8 @@ test('small and large windows keep actions reachable, including dialogs and the 
     await p.keyboard.press('Escape');
     await p.keyboard.press('Escape');
     await p.locator('#selection').waitFor({ state: 'hidden' });
+    assert.deepEqual(await toggle.boundingBox(), before);
+    assert.equal(await p.locator('#sweep').isEnabled(), true);
   }
   assert.equal((await f.tabs()).filter(tab => ids.includes(tab.id)).length, 4);
 });

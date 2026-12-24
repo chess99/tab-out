@@ -246,6 +246,8 @@ main { padding-bottom: 108px; min-width: 0; }
 }
 .button.sweep:hover:not(:disabled) { background: var(--accent-bg); border-color: var(--accent); }
 .button.sweep .icon { stroke-width: 2.2; }
+/* 多选时保留整批关闭按钮的实际宽度，让“取消”原位接替“多选”。 */
+#sweep:disabled { visibility: hidden; }
 #choose[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
 .heading, .heading-left, .heading-right, h1, .segment, .window-heading, .extras {
   display: flex;
