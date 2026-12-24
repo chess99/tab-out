@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <title>Cearl Tab Out</title>
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#ffa341"/>
+      <stop offset="1" stop-color="#f44c27"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".2" y2="1">
+      <stop stop-color="#fffef6"/>
+      <stop offset="1" stop-color="#ffefd9"/>
+    </linearGradient>
+    <rect id="tab" width="236" height="106" rx="26"/>
+    <path id="glint" d="M0-14Q2-2 13 0Q2 2 0 14Q-2 2-13 0Q-2-2 0-14"/>
+    <filter id="shadow" color-interpolation-filters="sRGB" x="-30%" y="-60%" width="180%" height="220%">
+      <feDropShadow dx="2" dy="12" stdDeviation="12" flood-color="#802717" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <path d="M0 0H440V280H0Z" fill="url(#sun)"/>
+  <path d="M-18 249Q144 325 469 9M-10 269Q161 346 461 46" stroke="#fff0b8" opacity=".14" stroke-width="8" fill="none"/>
+  <g filter="url(#shadow)">
+    <use href="#tab" fill="#157969" transform="translate(112 53) rotate(-9 118 53)"/>
+    <use href="#tab" fill="#ffca4c" transform="translate(97 80) rotate(-4 118 53)"/>
+    <use href="#tab" fill="#b63d22" transform="translate(83 114)"/>
+    <use href="#tab" fill="url(#paper)" transform="translate(83 109)"/>
+  </g>
+  <path d="M160 73L183 69M140 97L163 95" stroke="#fffbe1" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="265" cy="162" r="32" fill="#ee5024"/>
+  <path d="M253 150L277 174M277 150L253 174" fill="none" stroke="white" stroke-width="8.5" stroke-linecap="round"/>
+  <rect x="109" y="143" width="37" height="37" rx="11" fill="#188574"/>
+  <path d="M158 152H209M158 170H191" stroke="#303140" stroke-width="9" stroke-linecap="round"/>
+  <path d="M273 171L292 247L306 228L325 254L339 244L320 218L344 211Z" fill="#a03825" opacity=".4" transform="translate(1 5)"/>
+  <path d="M273 171L292 247L306 228L325 254L339 244L320 218L344 211Z" fill="#252734" stroke="#fffcf3" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#fff9db" stroke-linecap="round" stroke-width="6">
+    <path d="M355 95L373 81M363 120L389 118M348 152L364 160"/>
+  </g>
+  <use href="#glint" x="382" y="63" fill="#fffce9"/>
+  <use href="#glint" x="51" y="170" fill="#ffe897"/>
+  <g stroke-linecap="round" stroke-width="9">
+    <path d="M62 70L54 60M196 245L191 255" stroke="#fffce9"/>
+    <path d="M55 217L43 229M376 205L389 214" stroke="#252734"/>
+    <path d="M340 25L345 13M35 109L49 114" stroke="#136e64"/>
+  </g>
+  <circle cx="96" cy="32" r="5" fill="#ffe697"/>
+  <circle cx="402" cy="145" r="6" fill="#ffd45c"/>
+  <circle cx="231" cy="30" r="5" fill="#fff6d6"/>
+  <circle cx="124" cy="249" r="6" fill="#176c63"/>
+</svg>
