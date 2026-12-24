@@ -1,3 +1,4 @@
+import { t, qty, localizePage } from './i18n.js';
 import {
   buildSnapshot, DASHBOARD, groupTitle, NO_GROUP, protection, sameTab, savedLists, tabRef,
 } from './model.js';
@@ -27,6 +28,7 @@ let pressedPointer;
 const layout = closeLayout($('#board'), draw, () => pressedPointer != null || dragging || busy ||
   state.closing.size || !$('#menu').hidden || $('#dialog').open);
 
+localizePage();
 $('.search').prepend(icon('search'));
 $('#scope').prepend(icon('window'));
 $('#scope').append(icon('down'));
@@ -99,8 +101,8 @@ async function refresh() {
     layout.schedule();
   } catch (error) {
     if (ticket !== revision) return;
-    console.error('Tab Out', error);
-    $('#board').replaceChildren(el('div', 'empty', '无法读取标签页', button('retry', '重试', 'restore')));
+    console.error(t('brand'), error);
+    $('#board').replaceChildren(el('div', 'empty', t('readFailure'), button('retry', t('retry'), 'restore')));
     $('#board').setAttribute('aria-busy', 'false');
   }
 }
@@ -133,7 +135,7 @@ function changeView(mode) {
   state.mode = mode;
   clearSelection();
   draw();
-  chrome.storage.local.set({ viewMode: mode }).catch(() => notify('未能保存视图偏好'));
+  chrome.storage.local.set({ viewMode: mode }).catch(() => notify(t('preferenceFailure')));
 }
 
 function setPicked(tabs, checked) {
@@ -161,15 +163,14 @@ async function send(cmd, details) {
   try {
     const response = await chrome.runtime.sendMessage({ cmd, ...details });
     if (response?.error) {
-      const message = response.error;
-      notify(/[\u4e00-\u9fa5]/.test(message) ? message : '操作未完成，已刷新标签页');
+      notify(t(response.error) || t('actionFailed'));
       return;
     }
     if (!response?.result) throw new Error('No response');
     return response.result;
   } catch (error) {
-    console.error('Tab Out', error);
-    notify('操作未完成，请刷新后重试');
+    console.error(t('brand'), error);
+    notify(t('retryFailure'));
   }
 }
 
@@ -191,7 +192,7 @@ async function command(cmd, details = {}) {
 
 async function reopen(items) {
   const result = await command('reopen', { items });
-  if (result) notify(result.partial ? '部分页面未能恢复到原组' : `已重新打开 ${result.count} 个标签页`);
+  if (result) notify(result.partial ? t('partialRestore') : qty('reopened', result.count));
 }
 
 function holdSiteOrder() {
@@ -239,8 +240,8 @@ function finishBatch(batch, result, count) {
   if (batch.pending || !batch.items.length) return;
   if (batch.restore) return reopen(batch.items);
   if (batch !== recent) return;
-  const label = batch.cmd === 'dedup' ? `已清理 ${batch.items.length} 个副本` : `已关闭 ${batch.items.length} 个标签页`;
-  notify(label + (batch.kept ? `，另有 ${batch.kept} 个未关闭` : ''), '重新打开', () => {
+  const label = qty(batch.cmd === 'dedup' ? 'cleaned' : 'closedTabs', batch.items.length);
+  notify(label + (batch.kept ? t('kept', batch.kept) : ''), t('reopen'), () => {
     batch.restore = true;
     if (!batch.pending) reopen(batch.items);
   }, batch.avoidBottom);
@@ -255,7 +256,7 @@ async function closeTabs(tabs, control, cmd = 'close') {
   if (!closing.length) return;
   const guard = single ? protection(closing[0]) : '';
   if (single && closing[0].alone && !await confirmTabs(state.snapshot, {
-    title: '关闭窗口最后一页？', tabs: closing, note: '这个窗口也会关闭。', accept: '关闭窗口', danger: true,
+    title: t('confirmLast'), tabs: closing, note: t('lastNote'), accept: t('closeWindow'), danger: true,
   })) return;
   const type = single ? 'close' : cmd;
   const keepers = type === 'dedup' ? view.sets.flatMap(set => set.keep.map(tabRef)) : [];
@@ -293,33 +294,33 @@ async function closeTabs(tabs, control, cmd = 'close') {
 async function saveTabs(tabs, batch = false) {
   if (batch || tabs.length > 1) {
     const keep = tabs.filter(protection).length;
-    const note = `保存后将关闭 ${tabs.length - keep} 个标签页。` + (keep ? `另有 ${keep} 个仅保存，不关闭。` : '');
-    if (!await confirmTabs(state.snapshot, { title: '保存到稍后看？', tabs, note, accept: '保存', saving: true })) return;
+    const note = [qty('saveNote', tabs.length - keep), keep && t('saveExcept', keep)].filter(Boolean).join(' ');
+    if (!await confirmTabs(state.snapshot, { title: t('confirmSave'), tabs, note, accept: t('save'), saving: true })) return;
   }
   const result = await command('save', { refs: tabs.map(tabRef), preserve: tabs.filter(protection).map(t => t.id) });
-  if (result) notify('已保存到稍后看' + (result.kept ? `，保留 ${result.kept} 个原页` : ''), '查看', () => navigate('saved'));
+  if (result) notify(t('saved') + (result.kept ? t('savedKept', result.kept) : ''), t('view'), () => navigate('saved'));
 }
 
 async function savedAction(cmd, item) {
   const result = await command(cmd, { ids: [item.id] });
   if (!result) return;
   const changes = {
-    archive: ['已归档', 'unarchive'], unarchive: ['已移回稍后看', 'archive'], dismiss: ['记录已移除', 'recover'],
+    archive: [t('archived'), 'unarchive'], unarchive: [t('returned'), 'archive'], dismiss: [t('removed'), 'recover'],
   };
   const [label, reverse] = changes[cmd];
-  notify(label, '撤销', () => command(reverse, { ids: [item.id], removed: result.removed }));
+  notify(label, t('undo'), () => command(reverse, { ids: [item.id], removed: result.removed }));
 }
 
 async function openSaved(items) {
   const result = await command('openSaved', { ids: items.map(item => item.id) });
-  if (result?.partial) notify('部分页面未能恢复到原组');
+  if (result?.partial) notify(t('partialRestore'));
 }
 
 async function edit(group) {
   const changes = await editGroup(group);
   if (!changes) return;
   const result = await command('edit', { id: group.id, windowId: group.windowId, changes });
-  if (result) notify('已更新标签组');
+  if (result) notify(t('updated'));
 }
 
 async function move(tabs, target) {
@@ -332,13 +333,13 @@ async function move(tabs, target) {
     draw();
   }
   const name = dest.create ? groupTitle(dest.create) : groupTitle(state.snapshot.groups.get(dest.target));
-  notify(dest.target === NO_GROUP ? `已移出 ${result.count} 个标签页` : `已将 ${result.count} 个标签页移入“${name}”`);
+  notify(dest.target === NO_GROUP ? qty('movedOut', result.count) : qty('movedIn', result.count, name));
 }
 
 async function dissolve(tabs, group) {
   if (await confirmTabs(state.snapshot, {
-    title: `将标签页移出“${groupTitle(group)}”？`, tabs,
-    note: '所有网页都会保留。移出最后一页后，Chrome 会移除空组。', accept: '移出分组',
+    title: t('removeGroup', groupTitle(group)), tabs,
+    note: t('removeNote'), accept: t('ungroup'),
   })) await move(tabs, NO_GROUP);
 }
 
@@ -347,16 +348,16 @@ function blockMenu(trigger, block) {
   const extras = tabs.filter(t => view.copies.has(t.id));
   const fullGroup = group && !state.query && !group.missing;
   openMenu(trigger, [
-    fullGroup && ['编辑标签组', 'edit', () => edit(group)],
-    ['选择这 ' + tabs.length + ' 个标签页', 'select', () => {
+    fullGroup && [t('editGroup'), 'edit', () => edit(group)],
+    [qty('selectBatch', tabs.length), 'select', () => {
       state.selecting = true;
       draw();
       setPicked(tabs, true);
     }],
-    tabs.every(t => !t.pinned && !t.pendingUrl) && ['移至标签组…', 'move', () => move(tabs)],
-    ['保存到稍后看…', 'bookmark', () => saveTabs(tabs, true)],
-    extras.length && ['清理 ' + extras.length + ' 个副本', 'duplicate', () => closeTabs(extras, trigger, 'dedup')],
-    fullGroup && ['移出分组，保留网页…', 'ungroup', () => dissolve(tabs, group)],
+    tabs.every(t => !t.pinned && !t.pendingUrl) && [t('moveMenu'), 'move', () => move(tabs)],
+    [t('saveMenu'), 'bookmark', () => saveTabs(tabs, true)],
+    extras.length && [qty('cleanup', extras.length), 'duplicate', () => closeTabs(extras, trigger, 'dedup')],
+    fullGroup && [t('ungroupMenu'), 'ungroup', () => dissolve(tabs, group)],
   ]);
 }
 
@@ -425,7 +426,7 @@ function dispatch(event) {
       return command('dashboards', { refs: view.dashboards.map(tabRef) }).then(result => {
         if (result) {
           celebrate(result.count);
-          notify(`已关闭 ${result.count} 个多余的 Tab Out 页`);
+          notify(qty('removedExtras', result.count));
         }
       });
     }
@@ -552,7 +553,7 @@ $('#board').addEventListener('dragstart', event => {
   if (dragging.some(t => t.windowId !== tab.windowId || t.pinned || t.pendingUrl)) {
     dragging = null;
     event.preventDefault();
-    return notify('拖动时请选择同一窗口内未固定的标签页');
+    return notify(t('dragHint'));
   }
   event.dataTransfer.setData('application/x-tab-out', 'move');
   event.dataTransfer.effectAllowed = 'move';

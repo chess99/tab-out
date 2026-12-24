@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { el, icon } from './ui.js';
 import { placeRows } from './model.js';
 
@@ -58,7 +59,7 @@ function fillCard(card, plan, compact) {
 
 function placeholder(plan) {
   const node = el('div', 'close-slot pending' + (plan.wide ? ' wide' : ''), icon('check'),
-    el('span', 'truncate', plan.title), el('span', '', '已关闭'));
+    el('span', 'truncate', plan.title), el('span', '', t('closed')));
   node.style.height = plan.height + 'px';
   node.setAttribute('aria-hidden', 'true');
   return node;

@@ -101,13 +101,14 @@ kbd {
 }
 .brand {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  font: 600 27px/1.2 Georgia, "Times New Roman", serif;
-  letter-spacing: -1.1px;
-  margin: 0 0 36px 4px;
+  font: 600 clamp(18px, 1.55vw, 23px)/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: -.7px;
+  white-space: nowrap;
+  margin: 0 0 36px;
 }
-.brand img { width: 40px; height: 40px; border-radius: 9px; object-fit: contain; }
+.brand img { width: 34px; height: 34px; object-fit: contain; }
 nav { display: grid; gap: 4px; }
 #groups {
   display: block;
@@ -248,6 +249,7 @@ main { padding-bottom: 108px; min-width: 0; }
 .button.sweep .icon { stroke-width: 2.2; }
 /* 多选时保留整批关闭按钮的实际宽度，让“取消”原位接替“多选”。 */
 #sweep:disabled { visibility: hidden; }
+#choose:lang(en) { flex: 0 0 96px; }
 #choose[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
 .heading, .heading-left, .heading-right, h1, .segment, .window-heading, .extras {
   display: flex;
@@ -727,13 +729,18 @@ dialog::backdrop { background: #15131055; }
   .brand img { width: 34px; height: 34px; }
   #groups { display: none; }
   #destinations { display: flex; gap: 3px; }
-  .nav-item { gap: 7px; min-height: 37px; }
+  .nav-item { width: auto; gap: 7px; min-height: 37px; }
   .rail-footer { margin: 0; padding: 0; }
   #keys { align-self: center; margin: 0; font-size: 0; gap: 0; padding: 7px; }
   #tools { min-height: 80px; padding: 0; }
   .heading { margin: 5px 0 18px; }
 }
+@media (min-width: 671px) and (max-width: 790px) {
+  #destinations .nav-item { display: flex; font-size: 13px; padding-inline: 7px; }
+  #destinations .icon { display: none; }
+}
 @media (max-width: 670px) {
+  #choose:lang(en) { flex-basis: 64px; }
   :root { --gutter: 16px; --gap: 12px; }
   .block, .close-slot { flex-basis: 100%; }
   #tools { flex-wrap: wrap; padding: 10px 0; }
@@ -773,6 +780,8 @@ dialog::backdrop { background: #15131055; }
   .row-actions { gap: 0; }
 }
 @media (max-width: 390px) {
+  #choose:lang(en) { flex-basis: 56px; }
+  #selection:lang(en) { flex-wrap: wrap; justify-content: center; }
   .segment-part .icon { display: none; }
   .nav-item { padding-inline: 4px; }
   .selection { gap: 3px; }
@@ -834,7 +843,6 @@ dialog::backdrop { background: #15131055; }
     --floating: 0 14px 40px #0004;
   }
   .segment { background: #131314; }
-  .brand img { background: #f8f7f4; }
   .keeper { color: #98d8aa; background: #244034; }
   .close-slot .icon { color: #98d8aa; }
 }

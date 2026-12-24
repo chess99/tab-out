@@ -1,0 +1,37 @@
+name: Product site
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'scripts/check-site.js', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node --check site/demo.js && node scripts/check-site.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+      - id: deployment
+        uses: actions/deploy-pages@v5

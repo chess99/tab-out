@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cearl Tab Out · Close tabs by site or group in Chrome</title>
+  <meta name="description" content="Manage tabs from Chrome’s New Tab page. Close tabs by site or group, protect pinned tabs, remove duplicates and reopen a batch.">
+  <link rel="canonical" href="https://cearl.cc/tab-out/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://cearl.cc/tab-out/">
+  <link rel="alternate" hreflang="en" href="https://cearl.cc/tab-out/en/">
+  <link rel="alternate" hreflang="x-default" href="https://cearl.cc/tab-out/">
+  <meta property="og:title" content="Cearl Tab Out · Close tabs by site or group in Chrome">
+  <meta property="og:description" content="Manage tabs from Chrome’s New Tab page. Close tabs by site or group, protect pinned tabs, remove duplicates and reopen a batch.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cearl.cc/tab-out/en/">
+  <meta property="og:image" content="https://cearl.cc/tab-out/assets/share-en.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/mark.png">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cearl Tab Out","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Manage tabs from Chrome’s New Tab page. Close tabs by site or group, protect pinned tabs, remove duplicates and reopen a batch.","url":"https://cearl.cc/tab-out/en/","installUrl":"https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["zh-CN","en"]}</script>
+  <script defer src="../demo.js"></script>
+</head>
+<body>
+  <header class="wrap"><a class="brand" href="../en/"><img src="../assets/mark.png" width="36" height="36" alt="">Cearl Tab Out</a>
+    <nav aria-label="Navigation">
+      <a href="../en/#guides">Guides</a>
+      <a href="../en/privacy/">Privacy and permissions</a>
+      <a href="https://github.com/chess99/tab-out"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.4-4-2-6-2.5M15 22v-3.7c0-1 .1-1.6-.7-2.4 3-.3 6.2-1.5 6.2-6.6 0-1.4-.5-2.6-1.4-3.6.2-.7.6-2-.2-3.6-1.2-.3-3.5.9-4.2 1.5A14 14 0 0 0 9 3.6C8.2 3 6 1.8 4.9 2.1c-.8 1.6-.5 2.9-.2 3.6a5.4 5.4 0 0 0-1.4 3.6c0 5.1 3.2 6.3 6.1 6.6-.7.7-.6 1.5-.6 2.4V22"/></svg>GitHub</a>
+      <a class="lang" lang="zh-CN" href="../"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="pitch">
+        <h1>Close three tabs.<br><em>Keep your <br>cursor still.</em></h1>
+        <p>Turn Chrome’s New Tab page into a tab manager. Click the same × to close one tab after another, or clear a site or group in one go.</p>
+        <a class="install" href="https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f8bf24"/><path fill="#ec5044" d="M2.46 6.5a11 11 0 0 1 19 0H12v5.5H6Z"/><path fill="#35a765" d="M2.46 6.5a11 11 0 0 0 9.54 16.5l5-8.6L8 16Z"/><circle cx="12" cy="12" r="5.2" fill="#4789fa" stroke="white" stroke-width="1.8"/></svg>Add to Chrome<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        <div class="facts">Free · No account · Works locally</div>
+        <p class="release">The demo shows version 1.3 in English. Store version 1.2 uses Simplified Chinese. <a href="https://github.com/chess99/tab-out/releases/tag/v1.3.0">Get 1.3 on GitHub</a></p>
+      </div>
+      <div class="play">
+        <div class="desk" role="region" id="demo" aria-label="Sample tabs" hidden>
+          <div class="desk-head"><span class="lights" aria-hidden="true"></span><span>Sample tabs</span><output id="total"></output>
+          <button type="button" id="reopen" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l5-5m-5 5 5 5M4 10h11a5 5 0 0 1 0 10h-4"/></svg>Reopen</button></div>
+          <div class="columns"></div>
+          <div class="demo-foot"><span role="status" id="status">Try clicking the first × in Kyoto trip three times.</span>
+          <button type="button" id="again">Reset</button></div>
+        </div>
+        <a class="fallback" href="../assets/en.png"><img src="../assets/en.png" alt="Cearl Tab Out group view" width="1280" height="800"></a>
+        <i class="paper a"></i><i class="paper b"></i><i class="paper c"></i><i class="paper d"></i><i class="paper e"></i>
+      </div>
+    </section>
+    <section id="guides" class="wrap guides">
+      <h2>Keep what matters. Close the rest.</h2>
+      <div class="guide-list">
+        <a class="guide" href="../en/close-tabs-by-domain/">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M7 7.5h.1m3 0h.1M14 13l3 3m0-3-3 3"/></svg><h3>Close tabs by site<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3>
+          <p>Close a site’s tabs in bulk while leaving pinned tabs and playing media open.</p>
+        </a>
+        <a class="guide" href="../en/duplicate-tabs/">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2m-3 10 2 2 4-5"/></svg><h3>Remove duplicates by project<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3>
+          <p>Choose which copy to keep without closing a page you need in another project or window.</p>
+        </a>
+        <a class="guide" href="../en/reopen-tabs/">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l5-5m-5 5 5 5M4 10h11a5 5 0 0 1 0 10h-4"/></svg><h3>Reopen a batch<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3>
+          <p>Use Reopen within 12 seconds to bring back the last batch of URLs.</p>
+        </a>
+      </div>
+    </section>
+    <section class="wrap showcase">
+      <div><h2>Switch views.<br>Pins stay put.</h2>
+        <p>Organize by project and clean up by site. Both views share a pinned strip. Bulk actions skip pinned tabs, tabs playing audio, active tabs and the last tab in each window.</p>
+        <a class="text-link" href="../en/privacy/"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>Privacy and permissions<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a class="screen" href="../assets/en.png"><img src="../assets/en.png" loading="lazy" width="1280" height="800" alt="The actual tab group view with a pinned strip and ungrouped tabs"></a>
+    </section>
+    <section class="wrap finish"><h2>Start with your next new tab.</h2><a class="install" href="https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f8bf24"/><path fill="#ec5044" d="M2.46 6.5a11 11 0 0 1 19 0H12v5.5H6Z"/><path fill="#35a765" d="M2.46 6.5a11 11 0 0 0 9.54 16.5l5-8.6L8 16Z"/><circle cx="12" cy="12" r="5.2" fill="#4789fa" stroke="white" stroke-width="1.8"/></svg>Add to Chrome<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></section>
+  </main>
+  <footer class="wrap">
+    <a href="https://cearl.cc/">© Cearl</a>
+    <a href="../en/#guides">Guides</a>
+    <a href="../en/privacy/">Privacy and permissions</a>
+    <a href="https://github.com/chess99/tab-out">GitHub</a>
+    <a href="https://github.com/chess99/tab-out/blob/main/LICENSE">MIT</a>
+    <a href="https://github.com/zarazhangrui/tab-out">Original by Zara Zhang</a>
+  </footer>
+</body>
+</html>

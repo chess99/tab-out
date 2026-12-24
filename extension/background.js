@@ -1,5 +1,5 @@
 import { DASHBOARD, isDashboard, webURL } from './model.js';
-import { execute } from './operations.js';
+import { ActionError, execute } from './operations.js';
 
 const home = chrome.runtime.getURL(DASHBOARD);
 let queue = Promise.resolve();
@@ -9,7 +9,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (!sender.tab || sender.id !== chrome.runtime.id || !isDashboard(sender.url, home)) return;
   const run = queue.then(() => execute(message, sender.tab));
   queue = run.catch(() => {});
-  run.then(result => respond({ result }), error => respond({ error: error.message }));
+  run.then(result => respond({ result }), error => respond({ error: error instanceof ActionError ? error.message : 'actionFailed' }));
   return true;
 });
 

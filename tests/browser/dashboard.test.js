@@ -8,7 +8,7 @@ test('Chrome new tab, toolbar, dashboard duplicates, web-only count and keyboard
   const [first, second] = await f.add(pages('apple', 'pear'));
   await p.goto('chrome://newtab/');
   await at(p, first).waitFor();
-  assert.equal(await p.title(), 'Tab Out');
+  assert.equal(await p.title(), 'Cearl Tab Out');
   assert.equal(await p.locator('[data-route=all] .count').textContent(), '2');
   assert.equal(await p.locator('#search').evaluate(e => document.activeElement === e), false);
   await verifyEventually(() => f.api(() => chrome.action.getBadgeText({})), '2');

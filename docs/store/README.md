@@ -2,7 +2,9 @@
 
 [现有商店条目](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) · [更新记录](../../CHANGELOG.md)
 
-以下是下一版的候选名称、文案和图稿。商店现用名称为 **Tab Out · by Cearl**。扩展包目前只有简体中文界面，英文条目需配合英文界面发布。
+适用于 Cearl Tab Out 1.3.0。使用现有扩展 ID 更新。中文、英文安装包共用，界面和清单随 Chrome 语言切换。
+
+[官网](https://cearl.cc/tab-out/) · [English](https://cearl.cc/tab-out/en/) · [隐私说明](https://cearl.cc/tab-out/privacy/) · [Privacy](https://cearl.cc/tab-out/en/privacy/)
 
 ## 图标与宣传图
 
@@ -12,7 +14,8 @@
 | --- | --- |
 | 商店小宣传图 | [440 × 280 PNG](promo-small.png) · [SVG 源文件](promo-small.svg) |
 | 扩展图标 | [128 px](icon-128.png) · [48 px](icon-48.png) · [16 px](icon-16.png) · [SVG 源文件](icon.svg) |
-| 中文界面截图 | [标签组](../screenshots/groups.png) · [按网站查看](../screenshots/sites.png) · [重复项](../screenshots/duplicates.png) · [移动多页](../screenshots/move.png) |
+| 中文界面截图 | [标签组](../screenshots/groups.png) · [按网站查看](../screenshots/sites.png) · [重复项](../screenshots/duplicates.png) · [移动多页](../screenshots/move.png) · [稍后看](../screenshots/saved.png) |
+| 英文界面截图 | [Groups](../screenshots/en/groups.png) · [Sites](../screenshots/en/sites.png) · [Duplicates](../screenshots/en/duplicates.png) · [Move](../screenshots/en/move.png) · [Read later](../screenshots/en/saved.png) |
 | 仓库演示 | [原地连点、关闭整组与恢复](../screenshots/close-tabs.gif) |
 
 小宣传图在不同语言的商店页面共用，采用无文字构图。128 像素图标保留四周各 16 像素的透明边距。导出 16 和 48 像素图标时，使用 SVG 的 `16 16 96 96` 视框。
@@ -77,31 +80,11 @@ Bulk closing skips pinned tabs, tabs playing audio, the active tab in each windo
 
 No account required. The extension manages tabs locally and does not upload browsing data. Saved pages, archives and preferences stay on your device.
 
-## 仓库与站外入口
+## 发布检查
 
-**GitHub About 候选文案**
-
-Chrome tab manager for the New Tab page. Close tabs by site or group, keep pinned tabs in place and reopen a batch in one click.
-
-仓库的 Website 字段可直接链接[商店安装页](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph)。GitHub Topics 可选 `chrome-extension`、`tab-manager`、`tab-groups`、`new-tab-page` 和 `duplicate-tabs`。
-
-**中英文教程选题**
-
-| 中文标题 | English title | 演示 |
-| --- | --- | --- |
-| Chrome 如何批量关闭同一网站的标签页，保留固定页？ | How to close tabs from one site in Chrome and keep pinned tabs open | 固定一个页面，再打开同站点的三个普通页面，按网站关闭这三页 |
-| 两个项目用了同一份文档，Chrome 标签页怎么去重？ | How to close duplicate tabs within one Chrome tab group | 两个组各放一份文档，在其中一组再开一个副本，演示选择保留页 |
-| 连关五个标签页，怎么一次找回来？ | How to reopen a batch of tabs after closing them | 使用仓库动图，展示重新打开提示和恢复后的组名与颜色 |
-
-每篇教程都说明扩展会替换新标签页。将对应操作的演示和商店直链放在一起。以上选题用于测试搜索意图，商店描述保留自然的操作说明。
-
-## 发布核对
-
-- 在原条目下更新。商店公开版和当前源码的清单版本均为 `1.2.0`。发布新包前递增版本号，核对[尚未发布的功能](../../CHANGELOG.md)已随包交付。
-- 名称和摘要来自 `extension/manifest.json`。采用双语命名时，通过 `__MSG_…__` 引用 `_locales/zh_CN/messages.json` 与 `_locales/en/messages.json`，设置 `default_locale`，并把语言文件加入 `scripts/pack.js` 的打包清单。名称最多 75 个字符，摘要最多 132 个字符。
-- 在中文和英文 Chrome 配置中分别加载发布 ZIP 的解压目录。核对工具栏、操作菜单、弹窗、错误提示、快捷键帮助和无障碍名称，验证关闭、恢复、去重和稍后看。英文界面完成前保留中文商店语言。
-- 更换图标时，同步更新工具栏、新标签页和商店中的名称与视觉标识。用最终版本重新截取两种语言的实际界面，先展示关页动作，再展示固定栏与网站视图、同组去重和整组恢复。
-- 在商店后台按语言填写详细说明及截图，上传小宣传图并检查审核状态。使用商店自带的展示、安装和卸载报告，分语言比较发布前后相同长度的时间段。
+1. 运行 `pnpm verify` 和 `pnpm screenshots`。检查 `dist-pack/tab-out-1.3.0.zip` 包含两套语言文件和图标，不包含站点与本地配置。网站在 `site/` 下，由 Pages 工作流单独发布。
+2. 在现有商店条目中上传 ZIP。名称和摘要来自 `extension/_locales/` 下对应语言的清单消息。每个语言分别填写详细说明，上传上表的五张截图。在宣传图栏上传共用的小宣传图。
+3. 核对网站和隐私声明链接、权限说明与发布区域，提交后检查审核状态。按语言比较发布前后等长时间内的商店展示、安装与卸载报告。
 
 ### 官方参考
 

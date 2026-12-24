@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Rounded rectangle background in amber -->
-  <rect x="4" y="4" width="120" height="120" rx="24" ry="24" fill="#c8713a"/>
-  <!-- White "M" letter centered -->
-  <text
-    x="64"
-    y="90"
-    font-family="Georgia, serif"
-    font-size="80"
-    font-weight="bold"
-    fill="white"
-    text-anchor="middle"
-  >M</text>
+  <title>Cearl Tab Out</title>
+  <defs>
+    <linearGradient id="tab" x1="0" y1="0" x2="0.25" y2="1">
+      <stop stop-color="#ff833b"/>
+      <stop offset="1" stop-color="#e4481f"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="16" width="64" height="52" rx="11" fill="#158372"/>
+  <rect x="24" y="29" width="80" height="56" rx="13" fill="#ffbf3f"/>
+  <rect x="16" y="42" width="96" height="70" rx="18" fill="url(#tab)"/>
+  <path d="M50 63L78 91M78 63L50 91" fill="none" stroke="#fff" stroke-width="11.5" stroke-linecap="round"/>
 </svg>

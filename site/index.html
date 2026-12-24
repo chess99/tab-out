@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cearl Tab Out · Chrome 标签页管理与批量关闭</title>
+  <meta name="description" content="用新标签页管理 Chrome 标签，原地连续关页，按网站或标签组批量关闭，保留固定页。同组去重，误关后整批重新打开。">
+  <link rel="canonical" href="https://cearl.cc/tab-out/">
+  <link rel="alternate" hreflang="zh-CN" href="https://cearl.cc/tab-out/">
+  <link rel="alternate" hreflang="en" href="https://cearl.cc/tab-out/en/">
+  <link rel="alternate" hreflang="x-default" href="https://cearl.cc/tab-out/">
+  <meta property="og:title" content="Cearl Tab Out · Chrome 标签页管理与批量关闭">
+  <meta property="og:description" content="用新标签页管理 Chrome 标签，原地连续关页，按网站或标签组批量关闭，保留固定页。同组去重，误关后整批重新打开。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cearl.cc/tab-out/">
+  <meta property="og:image" content="https://cearl.cc/tab-out/assets/share-zh.png">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./assets/mark.png">
+  <link rel="stylesheet" href="./site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cearl Tab Out","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"用新标签页管理 Chrome 标签，原地连续关页，按网站或标签组批量关闭，保留固定页。同组去重，误关后整批重新打开。","url":"https://cearl.cc/tab-out/","installUrl":"https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["zh-CN","en"]}</script>
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <header class="wrap"><a class="brand" href="./"><img src="./assets/mark.png" width="36" height="36" alt="">Cearl Tab Out</a>
+    <nav aria-label="导航">
+      <a href="./#guides">使用指南</a>
+      <a href="./privacy/">隐私与权限</a>
+      <a href="https://github.com/chess99/tab-out"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.4-4-2-6-2.5M15 22v-3.7c0-1 .1-1.6-.7-2.4 3-.3 6.2-1.5 6.2-6.6 0-1.4-.5-2.6-1.4-3.6.2-.7.6-2-.2-3.6-1.2-.3-3.5.9-4.2 1.5A14 14 0 0 0 9 3.6C8.2 3 6 1.8 4.9 2.1c-.8 1.6-.5 2.9-.2 3.6a5.4 5.4 0 0 0-1.4 3.6c0 5.1 3.2 6.3 6.1 6.6-.7.7-.6 1.5-.6 2.4V22"/></svg>GitHub</a>
+      <a class="lang" lang="en" href="./en/"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg>English</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="pitch">
+        <h1>连关三页，<br><em>鼠标不用挪。</em></h1>
+        <p>把 Chrome 新标签页变成清理面板。连点同一个 × 逐页关，或按网站、标签组一次关掉一批。误关了，一键找回来。</p>
+        <a class="install" href="https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f8bf24"/><path fill="#ec5044" d="M2.46 6.5a11 11 0 0 1 19 0H12v5.5H6Z"/><path fill="#35a765" d="M2.46 6.5a11 11 0 0 0 9.54 16.5l5-8.6L8 16Z"/><circle cx="12" cy="12" r="5.2" fill="#4789fa" stroke="white" stroke-width="1.8"/></svg>添加至 Chrome<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        <div class="facts">免费 · 无需账号 · 本机处理</div>
+        <p class="release">演示使用 1.3 版，支持中英文界面与同列补位。<a href="https://github.com/chess99/tab-out/releases/tag/v1.3.0">在 GitHub 下载 1.3</a></p>
+      </div>
+      <div class="play">
+        <div class="desk" role="region" id="demo" aria-label="模拟标签页" hidden>
+          <div class="desk-head"><span class="lights" aria-hidden="true"></span><span>模拟标签页</span><output id="total"></output>
+          <button type="button" id="reopen" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l5-5m-5 5 5 5M4 10h11a5 5 0 0 1 0 10h-4"/></svg>重新打开</button></div>
+          <div class="columns"></div>
+          <div class="demo-foot"><span role="status" id="status">试试连点「京都旅行」第一行的 ×</span>
+          <button type="button" id="again">重置</button></div>
+        </div>
+        <a class="fallback" href="./assets/zh.png"><img src="./assets/zh.png" alt="Cearl Tab Out 标签组视图" width="1280" height="800"></a>
+        <i class="paper a"></i><i class="paper b"></i><i class="paper c"></i><i class="paper d"></i><i class="paper e"></i>
+      </div>
+    </section>
+    <section id="guides" class="wrap guides">
+      <h2>留下想看的，关掉多余的。</h2>
+      <div class="guide-list">
+        <a class="guide" href="./close-tabs-by-domain/">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 10h18M7 7.5h.1m3 0h.1M14 13l3 3m0-3-3 3"/></svg><h3>按网站批量关闭<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3>
+          <p>按域名批量关闭页面，保留固定页和正在播放的内容。</p>
+        </a>
+        <a class="guide" href="./duplicate-tabs/">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2m-3 10 2 2 4-5"/></svg><h3>按项目清理重复项<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3>
+          <p>在同一窗口、同一标签组内按完整网址去重，自己选择要保留的副本。</p>
+        </a>
+        <a class="guide" href="./reopen-tabs/">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l5-5m-5 5 5 5M4 10h11a5 5 0 0 1 0 10h-4"/></svg><h3>整批找回误关的页面<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></h3>
+          <p>在 12 秒内点「重新打开」，整批找回刚才关闭的网址。</p>
+        </a>
+      </div>
+    </section>
+    <section class="wrap showcase">
+      <div><h2>换个视图，<br>固定页还在原处。</h2>
+        <p>按项目整理，按网站清理。两个视图共用顶部的固定栏。批量关闭会跳过固定页、正在播放声音的页面、各窗口当前页和最后一页。</p>
+        <a class="text-link" href="./privacy/"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>隐私与权限<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a class="screen" href="./assets/zh.png"><img src="./assets/zh.png" loading="lazy" width="1280" height="800" alt="标签组、固定栏与未分组的实际界面"></a>
+    </section>
+    <section class="wrap finish"><h2>从下一个新标签页开始。</h2><a class="install" href="https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f8bf24"/><path fill="#ec5044" d="M2.46 6.5a11 11 0 0 1 19 0H12v5.5H6Z"/><path fill="#35a765" d="M2.46 6.5a11 11 0 0 0 9.54 16.5l5-8.6L8 16Z"/><circle cx="12" cy="12" r="5.2" fill="#4789fa" stroke="white" stroke-width="1.8"/></svg>添加至 Chrome<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></section>
+  </main>
+  <footer class="wrap">
+    <a href="https://cearl.cc/">© Cearl</a>
+    <a href="./#guides">使用指南</a>
+    <a href="./privacy/">隐私与权限</a>
+    <a href="https://github.com/chess99/tab-out">GitHub</a>
+    <a href="https://github.com/chess99/tab-out/blob/main/LICENSE">MIT</a>
+    <a href="https://github.com/zarazhangrui/tab-out">原作 Zara Zhang</a>
+  </footer>
+</body>
+</html>

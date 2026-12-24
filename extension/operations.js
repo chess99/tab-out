@@ -2,7 +2,9 @@ import {
   allowedTargets, buildSnapshot, canDeduplicate, DASHBOARD, NO_GROUP, protection, webURL,
 } from './model.js';
 
-const stale = () => new Error('标签页已变化，请重新选择');
+export class ActionError extends Error {}
+
+const stale = () => new ActionError('errorStale');
 
 async function snapshot(source) {
   const [tabs, groups] = await Promise.all([chrome.tabs.query({}), chrome.tabGroups.query({})]);
@@ -45,7 +47,7 @@ function describe(tab, groups, session) {
 
 async function loadShelf() {
   const { deferred = [] } = await chrome.storage.local.get('deferred');
-  if (!Array.isArray(deferred)) throw new Error('稍后看数据无法读取，已保留原有记录');
+  if (!Array.isArray(deferred)) throw new ActionError('errorShelf');
   return deferred;
 }
 
@@ -53,7 +55,7 @@ async function storeShelf(deferred) {
   try {
     await chrome.storage.local.set({ deferred });
   } catch {
-    throw new Error('本机保存失败，请检查扩展存储空间');
+    throw new ActionError('errorStorage');
   }
 }
 
@@ -172,7 +174,7 @@ async function restore(message, state, source, session) {
       partial = true;
     }
   }
-  if (!opened.length) throw new Error('无法打开这些页面，请检查网址或窗口');
+  if (!opened.length) throw new ActionError('errorOpen');
   if (!undo && rebound) {
     for (const row of deferred) {
       const group = linked.get(row?.group?.key);
@@ -192,7 +194,7 @@ async function move(tabs, message, state) {
   const { target, create } = message;
   const windowId = tabs[0].windowId;
   if (tabs.some(t => t.windowId !== windowId || t.pinned || t.pendingUrl)) {
-    throw new Error('只能整理同一窗口内未固定的标签页');
+    throw new ActionError('errorMove');
   }
   const ids = tabs.filter(t => create || t.groupId !== target).map(t => t.id);
   if (!ids.length) return { count: 0 };
@@ -227,10 +229,10 @@ export async function execute(message, source) {
   let tabs = allowedTargets(message.refs, extras ? state.dashboards : state.rows);
   if (!tabs.length || tabs.length !== message.refs.length) throw stale();
   if (cmd === 'move') return move(tabs, message, state);
-  if (!['close', 'dedup', 'save', 'dashboards'].includes(cmd)) throw new Error('未知操作');
+  if (!['close', 'dedup', 'save', 'dashboards'].includes(cmd)) throw new ActionError('errorUnknown');
 
   if (cmd === 'save') {
-    if (source.incognito) throw new Error('隐身窗口不保存浏览记录');
+    if (source.incognito) throw new ActionError('errorPrivate');
     // 确认时或保存时受到保护的页面，此操作最多只保存，不能升级为关闭。
     const preserve = new Set([...message.preserve, ...tabs.filter(protection).map(t => t.id)]);
     await saveBeforeClosing(tabs, state, session);
@@ -249,7 +251,7 @@ export async function execute(message, source) {
   }
   const remaining = new Set((await chrome.tabs.query({})).map(t => t.id));
   const closed = closing.filter(t => !remaining.has(t.id));
-  if (!closed.length && cmd !== 'save') throw new Error('未关闭标签页，页面可能正在使用中');
+  if (!closed.length && cmd !== 'save') throw new ActionError('errorNoClose');
   return {
     count: closed.length, kept: message.refs.length - closed.length,
     items: cmd === 'close' || cmd === 'dedup' ? backup.filter((_, i) => !remaining.has(closing[i].id)) : [],

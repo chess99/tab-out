@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Tab Out · by Cearl",
-  "version": "1.2.0",
+  "name": "__MSG_extensionName__",
+  "short_name": "__MSG_brand__",
+  "default_locale": "en",
+  "version": "1.3.0",
   "minimum_chrome_version": "102",
-  "description": "在新标签页一键关闭单页、整组或同一网站的标签。支持鼠标中键关页、搜索和同组去重，误关后可重新打开。",
+  "description": "__MSG_extensionDescription__",
   "permissions": ["tabs", "storage", "tabGroups", "favicon"],
   "chrome_url_overrides": { "newtab": "index.html" },
   "background": { "service_worker": "background.js", "type": "module" },
@@ -11,7 +13,7 @@
     "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' data:; connect-src 'self'; font-src 'none'; style-src 'self'"
   },
   "action": {
-    "default_title": "Tab Out",
+    "default_title": "__MSG_brand__",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png"

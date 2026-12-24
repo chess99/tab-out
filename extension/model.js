@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Chrome 的 ID 决定操作对象。网站、标题和筛选结果只决定它在界面中的位置。
 export const GROUP_COLORS = ['grey', 'blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'orange'];
 export const NO_GROUP = -1;
@@ -18,26 +19,26 @@ export function isDashboard(url, home) {
 }
 
 export function protection(tab) {
-  if (tab.pendingUrl) return '正在跳转';
-  if (tab.alone) return '窗口最后一页';
-  if (tab.pinned) return '固定标签页';
-  if (tab.audible) return '正在播放声音';
-  if (tab.active) return '窗口当前页';
+  if (tab.pendingUrl) return 'pending';
+  if (tab.alone) return 'last';
+  if (tab.pinned) return 'fixed';
+  if (tab.audible) return 'audio';
+  if (tab.active) return 'activeTab';
   return '';
 }
 
 export function groupTitle(group) {
-  return group?.title || '未命名组';
+  return group?.title || t('untitledGroup');
 }
 
 export function windowName(snapshot, id) {
-  return id === snapshot.currentWindowId ? '当前窗口' : '窗口 ' + (snapshot.windowIds.indexOf(id) + 1);
+  return id === snapshot.currentWindowId ? t('currentWindow') : t('windowNumber', snapshot.windowIds.indexOf(id) + 1);
 }
 
 export function address(raw) {
   const url = webURL(raw);
   if (!url) return '';
-  if (url.protocol === 'file:') return '本地文件';
+  if (url.protocol === 'file:') return t('localFile');
   return url.host.replace(/^www\./, '');
 }
 
@@ -46,7 +47,7 @@ export function displayTitle(tab) {
   const title = typeof tab.title === 'string' ? tab.title.trim() : '';
   if (title && title !== tab.url) return title;
   const url = webURL(tab.url);
-  if (!url) return tab.url || '无标题';
+  if (!url) return tab.url || t('noTitle');
   const path = url.pathname === '/' ? '' : url.pathname;
   try { return decodeURIComponent(path.split('/').filter(Boolean).at(-1) || '') || address(tab.url); }
   catch { return path || address(tab.url); }
@@ -157,9 +158,9 @@ function matchesRule(rule, url, homepage) {
 export function siteFor(tab, rules = {}) {
   const url = webURL(tab.url);
   if (!url) return null;
-  if (url.protocol === 'file:') return { id: 'files', title: '本地文件', kind: 'site' };
+  if (url.protocol === 'file:') return { id: 'files', title: t('localFile'), kind: 'site' };
   if (HOME_RULES.some(r => matchesRule(r, url, true)) || rules.home?.some(r => matchesRule(r, url, true))) {
-    return { id: 'home', title: '常用首页', kind: 'home' };
+    return { id: 'home', title: t('homepages'), kind: 'home' };
   }
   const custom = rules.custom?.find(rule => rule?.groupKey && matchesRule(rule, url, false));
   if (custom) return { id: 'custom:' + custom.groupKey, title: custom.groupLabel || custom.groupKey, kind: 'custom' };
@@ -171,7 +172,7 @@ export function sections(rows, mode, groups, rules, siteOrder = new Map()) {
   const pinned = rows.filter(tab => tab.pinned);
   const regular = pinned.length ? rows.filter(tab => !tab.pinned) : rows;
   const blocks = regularSections(regular, mode, groups, rules, siteOrder);
-  if (pinned.length) blocks.unshift({ id: 'pinned', kind: 'pinned', title: '已固定', tabs: pinned });
+  if (pinned.length) blocks.unshift({ id: 'pinned', kind: 'pinned', title: t('pinned'), tabs: pinned });
   return blocks;
 }
 
@@ -194,7 +195,7 @@ function regularSections(rows, mode, groups, rules, siteOrder) {
     blocks.sort((a, b) => (siteOrder.get(a.id) ?? Infinity) - (siteOrder.get(b.id) ?? Infinity) ||
       Number(b.kind === 'home') - Number(a.kind === 'home') || b.tabs.length - a.tabs.length);
     if (singletons.length) blocks.push({
-      id: 'other', kind: 'loose', title: blocks.length ? '其他网站' : '网站', tabs: singletons,
+      id: 'other', kind: 'loose', title: blocks.length ? t('otherSites') : t('sites'), tabs: singletons,
     });
     return blocks;
   }
@@ -206,7 +207,7 @@ function regularSections(rows, mode, groups, rules, siteOrder) {
     blocks.push({ id: 'group:' + id, kind: 'group', title: groupTitle(group), tabs, group });
   }
   if (clusters.has(NO_GROUP)) {
-    blocks.push({ id: 'loose', kind: 'loose', title: '未分组', tabs: clusters.get(NO_GROUP) });
+    blocks.push({ id: 'loose', kind: 'loose', title: t('ungrouped'), tabs: clusters.get(NO_GROUP) });
   }
   return blocks;
 }

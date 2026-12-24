@@ -1,10 +1,10 @@
-# Tab Out · by Cearl
+# Cearl Tab Out
 
-[English](README.en.md) · [在 Chrome 网上应用店安装](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [在线体验](https://cearl.cc/tab-out/) · [在 Chrome 网上应用店安装](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) · [更新记录](CHANGELOG.md)
 
 **连关三页，鼠标不用挪。**
 
-Tab Out 把 Chrome 的新标签页换成标签页管理面板。想逐页看一眼再关，就连点同一个 ×。查完一批资料，也可以一键关闭整个 Chrome 标签组，或同一网站的多个页面。
+Cearl Tab Out 把 Chrome 的新标签页换成标签页管理面板。想逐页看一眼再关，就连点同一个 ×。查完一批资料，也可以一键关闭整个 Chrome 标签组，或同一网站的多个页面。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/close-tabs.png">
@@ -13,7 +13,9 @@ Tab Out 把 Chrome 的新标签页换成标签页管理面板。想逐页看一�
 
 *留意左上角的「京都旅行」。原地关掉前三页，再点「关闭 2 个」。关多了，点一次「重新打开」，五页一起回来。*
 
-演示使用仓库当前代码。商店版与仓库版的差异见[更新记录](CHANGELOG.md)。
+[在线试用模拟标签页](https://cearl.cc/tab-out/#demo) · [下载 1.3.0 安装包](https://github.com/chess99/tab-out/releases/download/v1.3.0/tab-out-1.3.0.zip)
+
+演示使用 1.3 版，界面随 Chrome 显示简体中文或英文。商店如仍显示 1.2，完整的同列补位与英文界面可通过上方安装包体验。
 
 ## 让下一个 × 留在手边
 
@@ -47,7 +49,7 @@ Tab Out 把 Chrome 的新标签页换成标签页管理面板。想逐页看一�
 
 ## 安装
 
-从 [Chrome 网上应用店安装 Tab Out · by Cearl](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph)，打开一个新标签页即可使用。点击扩展图标会优先回到本窗口已打开的管理面板。
+从 [Chrome 网上应用店安装 Cearl Tab Out](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph)，打开一个新标签页即可使用。点击扩展图标会优先回到本窗口已打开的管理面板。
 
 <details>
 <summary>从源码安装或更新</summary>
@@ -78,7 +80,9 @@ git clone https://github.com/chess99/tab-out.git
 
 </details>
 
-## 隐私与权限
+[按网站批量关闭](https://cearl.cc/tab-out/close-tabs-by-domain/) · [同组去重](https://cearl.cc/tab-out/duplicate-tabs/) · [整批恢复](https://cearl.cc/tab-out/reopen-tabs/)
+
+## [隐私与权限](https://cearl.cc/tab-out/privacy/)
 
 无需注册。标签整理在浏览器内完成，扩展不上传浏览数据。网站图标从 Chrome 本地缓存读取。Chrome 自身的标签组同步由浏览器设置决定。
 
@@ -101,7 +105,7 @@ pnpm verify
 pnpm screenshots
 ```
 
-`pnpm verify` 运行单元测试、真实扩展交互测试和无障碍检查，并生成 `dist-pack/tab-out-<version>.zip`。仅打包可运行 `pnpm pack:extension`。截图脚本在独立配置中加载 ZIP 和模拟页面。
+`pnpm verify` 运行单元测试、真实扩展交互测试、无障碍与官网检查，并生成 `dist-pack/tab-out-<version>.zip`。仅打包可运行 `pnpm pack:extension`。截图脚本在独立配置中加载 ZIP 和模拟页面。
 
 开发版支持在 `extension/config.local.js` 中定义 `LOCAL_LANDING_PAGE_PATTERNS` 和 `LOCAL_CUSTOM_GROUPS`。该文件会作为本地脚本执行，请只使用可信代码。Git 和发布包默认排除这个文件。
 

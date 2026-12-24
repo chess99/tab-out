@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tab Out</title>
+  <title>Cearl Tab Out</title>
   <link rel="icon" href="icons/icon48.png">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
@@ -11,25 +11,25 @@
 <body>
   <div class="shell">
     <aside id="rail">
-      <div class="brand"><img src="icons/icon128.png" width="40" height="40" alt="">Tab Out</div>
-      <nav id="destinations" aria-label="标签页"></nav>
-      <nav id="groups" aria-label="标签组"></nav>
+      <div class="brand"><img src="icons/icon48.png" width="40" height="40" alt="">Cearl Tab Out</div>
+      <nav id="destinations" data-label="tabs"></nav>
+      <nav id="groups" data-label="groups"></nav>
       <div class="rail-footer">
-        <button type="button" id="keys" data-action="help">快捷键</button>
-        <button type="button" id="sound" class="tool" aria-label="关页音效" aria-pressed="true"></button>
+        <button type="button" id="keys" data-action="help" data-text="shortcuts"></button>
+        <button type="button" id="sound" class="tool" data-label="sound" aria-pressed="true"></button>
       </div>
     </aside>
 
-    <main aria-label="标签页列表">
+    <main data-label="tabList">
       <div id="tools">
         <label class="search">
-          <input id="search" type="search" placeholder="搜索标题、网址或标签组" aria-label="搜索标题、网址或标签组" autocomplete="off" spellcheck="false">
+          <input id="search" type="search" data-label="search" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
         <label class="window-select" id="scope" hidden>
-          <select id="windows" aria-label="窗口范围"></select>
+          <select id="windows" data-label="windowScope"></select>
         </label>
-        <button class="button" id="choose" data-action="select" aria-pressed="false" disabled>多选</button>
+        <button class="button" id="choose" data-action="select" aria-pressed="false" disabled data-text="select"></button>
         <button class="button sweep" id="sweep" data-action="sweep" hidden></button>
       </div>
       <div id="heading" class="heading"></div>
@@ -38,7 +38,7 @@
     </main>
   </div>
 
-  <div id="selection" class="selection" role="region" aria-label="批量操作" hidden></div>
+  <div id="selection" class="selection" role="region" data-label="bulkActions" hidden></div>
   <div id="toast" role="status" hidden></div>
   <div id="menu" role="menu" hidden></div>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>

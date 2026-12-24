@@ -52,7 +52,9 @@ export async function launchFixture({ dir = 'extension', width = 1430, height = 
   const path = resolve(dir);
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium', headless: true, locale, viewport: { width, height },
-    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + path, '--load-extension=' + path,
+    // locale 只控制页面环境，扩展的本地化清单还需要设置浏览器语言。
+    env: { ...process.env, LANG: locale.replace('-', '_') + '.UTF-8' },
+    args: ['--lang=' + locale, '--enable-unsafe-extension-debugging', '--disable-extensions-except=' + path, '--load-extension=' + path,
       '--host-resolver-rules=MAP * ~NOTFOUND'],
   });
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker', { timeout: 8000 });

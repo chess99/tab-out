@@ -6,7 +6,29 @@ import {
   isDashboard, placeRows, protection, queryMatches, savedLists, sections, siteFor, tabRef, webURL,
 } from '../extension/model.js';
 
+// Node 中没有扩展宿主，使用打包用的中文词典验证模型生成的显示名称。
+const messages = JSON.parse(await readFile(new URL('../extension/_locales/zh_CN/messages.json', import.meta.url), 'utf8'));
+globalThis.chrome = { i18n: {
+  getMessage: (key, args) => messages[key].message.replace(/\$arg(\d)\$/g, (_, i) => args[i - 1]),
+} };
+
 const home = 'chrome-extension://example/index.html';
+
+test('English and Chinese messages cover the same keys and match the store materials', async () => {
+  const en = JSON.parse(await readFile(new URL('../extension/_locales/en/messages.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(messages).sort());
+  const listing = await readFile(new URL('../docs/store/README.md', import.meta.url), 'utf8');
+  for (const bundle of [en, messages]) {
+    const name = bundle.extensionName.message;
+    const summary = bundle.extensionDescription.message;
+    assert.ok(name.length <= 75 && summary.length <= 132);
+    assert.ok(listing.includes(name) && listing.includes(summary));
+    for (const {message, placeholders} of Object.values(bundle)) {
+      assert.ok(message.trim());
+      for (const [,key] of message.matchAll(/\$(arg\d)\$/g)) assert.ok(placeholders[key].content);
+    }
+  }
+});
 const url = 'https://docs.test/a?q=1#part';
 const tab = (id, partial = {}) => ({ id, index: id, windowId: 1, groupId: -1, url, ...partial });
 

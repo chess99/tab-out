@@ -9,6 +9,7 @@ const manifest = JSON.parse(await readFile(new URL('manifest.json', extension), 
 // 只打包运行时清单，避免将本地分组规则、开发依赖和测试数据一并分发。
 const files = new Set([
   'manifest.json', manifest.chrome_url_overrides.newtab, manifest.background.service_worker,
+  '_locales/en/messages.json', '_locales/zh_CN/messages.json', 'i18n.js',
   'app.js', 'board.js', 'close-layout.js', 'dialogs.js', 'feedback.js', 'model.js', 'operations.js', 'preferences.js', 'ui.js', 'style.css',
   ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon),
 ]);

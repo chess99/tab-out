@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { $, el, icon } from './ui.js';
 
 const colors = ['#c8713a', '#e8a070', '#5a7a62', '#8aaa92', '#5a6b7a', '#8a9baa', '#d4b896', '#b35a5a'];
@@ -13,7 +14,7 @@ function syncSound(enabled) {
   soundOn = enabled;
   const toggle = $('#sound');
   toggle.setAttribute('aria-pressed', String(enabled));
-  toggle.title = enabled ? '关页音效 · 点击静音' : '开启关页音效';
+  toggle.title = enabled ? t('mute') : t('unmute');
   toggle.replaceChildren(icon(enabled ? 'volume' : 'muted'));
 }
 

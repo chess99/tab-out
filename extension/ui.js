@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 const paths = {
   search: 'M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0zm-2.35 5.65L21 21',
   tabs: 'M4 8h16v12H4zM7 4h10',
@@ -98,7 +99,7 @@ export function notify(message, action, callback, avoidBottom = false) {
     link.onclick = () => { hide(); callback(); };
     toast.append(link);
   }
-  const close = tool(null, '关闭提示', 'close');
+  const close = tool(null, t('dismissToast'), 'close');
   close.onclick = hide;
   toast.append(close);
   toast.hidden = false;

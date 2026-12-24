@@ -1,27 +1,27 @@
-# Tab Out · by Cearl
+# Cearl Tab Out
 
-[简体中文](README.md) · [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) · [Changelog (Chinese)](CHANGELOG.md)
+[简体中文](README.md) · [Interactive demo](https://cearl.cc/tab-out/en/) · [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) · [Changelog (Chinese)](CHANGELOG.md)
 
 **Close three tabs without moving your mouse.**
 
-Tab Out replaces Chrome’s New Tab page with a tab manager. Click the same × to work through a column, or close a whole Chrome tab group or the tabs from one site in a single click.
+Cearl Tab Out replaces Chrome’s New Tab page with a tab manager. Click the same × to work through a column, or close a whole Chrome tab group or the tabs from one site in a single click.
 
-**The extension UI is currently in Simplified Chinese.** This guide includes the labels you’ll see on screen.
+Version 1.3 follows Chrome’s interface language and supports English and Simplified Chinese. If the store still offers 1.2, [download 1.3.0](https://github.com/chess99/tab-out/releases/download/v1.3.0/tab-out-1.3.0.zip) for the English interface.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/close-tabs.png">
-  <img src="docs/screenshots/close-tabs.gif" alt="Three clicks in one spot close three Kyoto tabs. One click closes the last two, then Reopen brings all five back.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/en/close-tabs.png">
+  <img src="docs/screenshots/en/close-tabs.gif" alt="Three clicks in one spot close three Kyoto tabs. One click closes the last two, then Reopen brings all five back.">
 </picture>
 
-*Watch the Kyoto trip group at the top left. Three clicks close three tabs. **关闭 2 个** closes the remaining two. One click on **重新打开** brings back all five.*
+*Watch the Kyoto trip group at the top left. Three clicks close three tabs. **Close 2** closes the remaining two. One click on **Reopen** brings back all five.*
 
-The demo shows the repository build. The Web Store release may lag behind it, particularly for column refill, animated layout changes and the shared pinned strip.
+[Try the demo with sample tabs](https://cearl.cc/tab-out/en/#demo)
 
 ## Keep the next close button within reach
 
 - **One at a time.** Click × or middle-click anywhere on a row. The next tab in that column moves up. When the column runs out, a tab from the next column won’t immediately slide under your pointer.
 - **A whole group.** The number on the close button counts only the tabs eligible for bulk closing. Even a collapsed group takes one click. A checkmark briefly holds its place while you move to the next group. Cards slide together when you pause, and wait if you’re hovering over another close button.
-- **A few scattered tabs.** Search by title, URL or group name to close matching tabs. For a hand-picked set, click **多选** (Select). Click the same spot again to cancel.
+- **A few scattered tabs.** Search by title, URL or group name to close matching tabs. For a hand-picked set, click **Select**. Click the same spot again to cancel.
 
 Closing a tab comes with a short swoosh and a burst of confetti. Use the speaker button to mute the sound. The system’s reduced motion setting turns off the animations and keeps the same click targets.
 
@@ -29,17 +29,17 @@ Closing a tab comes with a short swoosh and a burst of confetti. Use the speaker
 
 Suppose the same map is open in your client visits group and your Kyoto trip group. **Both copies stay.** Open the same map twice within the Kyoto group and you can pick which copy to keep.
 
-**重复项** (Duplicates) matches the full URL within the same window and Chrome tab group. Ungrouped tabs are compared within their own window. Different query strings and URL fragments count as different pages.
+**Duplicates** matches the full URL within the same window and Chrome tab group. Ungrouped tabs are compared within their own window. Different query strings and URL fragments count as different pages.
 
 | To do this | Look for |
 | --- | --- |
 | Jump to an open tab | Search and click its title. Tab Out switches to the original tab, even in a different window or a collapsed group. |
-| Close tabs by domain | Switch to **网站** (Sites). Click **关闭 N 个** to close the eligible tabs from that site. **已固定** (Pinned) stays at the top in both views. |
-| Organize a project | In **标签组** (Tab Groups), drag a tab into another group in the same window or select several to create a group. Changes to names, colors and membership appear in Chrome’s tab strip. |
-| Pick up a project tomorrow | Save a group to **稍后看** (Read Later). Tab Out saves it locally before closing eligible tabs. Reopen the group together, preserving its color and order where possible. |
-| Reopen a batch | Click **重新打开** (Reopen) within 12 seconds. Successive closes up to 1.8 seconds apart can be reopened together. |
+| Close tabs by domain | Switch to **Sites**. Click **Close N** to close the eligible tabs from that site. **Pinned** stays at the top in both views. |
+| Organize a project | In **Groups**, drag a tab into another group in the same window or select several to create a group. Changes to names, colors and membership appear in Chrome’s tab strip. |
+| Pick up a project tomorrow | Save a group to **Read later**. Tab Out saves it locally before closing eligible tabs. Reopen the group together, preserving its color and order where possible. |
+| Reopen a batch | Click **Reopen** within 12 seconds. Successive closes up to 1.8 seconds apart can be reopened together. |
 
-[Tab groups](docs/screenshots/groups.png) · [Sites](docs/screenshots/sites.png) · [Choose a duplicate to keep](docs/screenshots/duplicates.png) · [Move tabs](docs/screenshots/move.png)
+[Tab groups](docs/screenshots/en/groups.png) · [Sites](docs/screenshots/en/sites.png) · [Choose a duplicate to keep](docs/screenshots/en/duplicates.png) · [Move tabs](docs/screenshots/en/move.png)
 
 ### What stays open?
 
@@ -49,7 +49,7 @@ Reopening loads the URLs again. It cannot recover unsaved form entries, scroll p
 
 ## Install
 
-[Get Tab Out · by Cearl from the Chrome Web Store](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) and open a new tab. Clicking the toolbar icon takes you back to an existing dashboard in the current window when available.
+[Get Cearl Tab Out from the Chrome Web Store](https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph) and open a new tab. Clicking the toolbar icon takes you back to an existing dashboard in the current window when available.
 
 <details>
 <summary>Install or update from source</summary>
@@ -62,7 +62,7 @@ git clone https://github.com/chess99/tab-out.git
 
 Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the repository’s `extension/` folder. No build step is needed. For a packaged release, select the extracted directory containing `manifest.json`.
 
-To update an unpacked copy, keep the same directory and click **Reload**. Store and unpacked installations usually have different extension IDs and separate storage. Keep the original installation if you need its Read Later list.
+To update an unpacked copy, keep the same directory and click **Reload**. Store and unpacked installations usually have different extension IDs and separate storage. Keep the original installation if you need its Read later list.
 
 </details>
 
@@ -80,7 +80,9 @@ To update an unpacked copy, keep the same directory and click **Reload**. Store 
 
 </details>
 
-## Privacy and permissions
+[Close tabs by site](https://cearl.cc/tab-out/en/close-tabs-by-domain/) · [Remove duplicates](https://cearl.cc/tab-out/en/duplicate-tabs/) · [Reopen a batch](https://cearl.cc/tab-out/en/reopen-tabs/)
+
+## [Privacy and permissions](https://cearl.cc/tab-out/en/privacy/)
 
 No account required. Tab Out manages your tabs in your browser and does not upload browsing data. Site icons come from Chrome’s local cache. Chrome’s own tab group sync follows your browser settings.
 
@@ -103,7 +105,7 @@ pnpm verify
 pnpm screenshots
 ```
 
-`pnpm verify` runs unit tests, Chromium extension tests and accessibility checks, then builds `dist-pack/tab-out-<version>.zip`. Run `pnpm pack:extension` to build the ZIP alone. The screenshot script loads the packaged extension with mock pages in an isolated browser profile.
+`pnpm verify` runs unit tests, Chromium extension tests, accessibility and website checks, then builds `dist-pack/tab-out-<version>.zip`. Run `pnpm pack:extension` to build the ZIP alone. The screenshot script loads the packaged extension with mock pages in an isolated browser profile.
 
 For an unpacked copy, define `LOCAL_LANDING_PAGE_PATTERNS` and `LOCAL_CUSTOM_GROUPS` in `extension/config.local.js`. Only use trusted code. This script is excluded from Git and the release ZIP by default.
 
