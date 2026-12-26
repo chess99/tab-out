@@ -13,9 +13,9 @@ Cearl Tab Out 把 Chrome 的新标签页换成标签页管理面板。想逐页�
 
 *留意左上角的「京都旅行」。原地关掉前三页，再点「关闭 2 个」。关多了，点一次「重新打开」，五页一起回来。*
 
-[在线试用模拟标签页](https://cearl.cc/tab-out/#demo) · [下载 1.3.0 安装包](https://github.com/chess99/tab-out/releases/download/v1.3.0/tab-out-1.3.0.zip)
+[在线试用模拟标签页](https://cearl.cc/tab-out/#demo) · [下载最新安装包](https://github.com/chess99/tab-out/releases/latest)
 
-演示使用 1.3 版，界面随 Chrome 显示简体中文或英文。商店如仍显示 1.2，完整的同列补位与英文界面可通过上方安装包体验。
+界面随 Chrome 显示简体中文或英文。
 
 ## 让下一个 × 留在手边
 
@@ -85,6 +85,8 @@ git clone https://github.com/chess99/tab-out.git
 ## [隐私与权限](https://cearl.cc/tab-out/privacy/)
 
 无需注册。标签整理在浏览器内完成，扩展不上传浏览数据。网站图标从 Chrome 本地缓存读取。Chrome 自身的标签组同步由浏览器设置决定。
+
+扩展内没有统计脚本。[产品官网](https://cearl.cc/tab-out/privacy/#analytics)在访客允许后统计页面访问、模拟演示和下载入口点击。访客可随时在页尾更改选择。
 
 | 权限 | 用途 |
 | --- | --- |

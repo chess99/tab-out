@@ -6,7 +6,7 @@
 
 Cearl Tab Out replaces Chrome’s New Tab page with a tab manager. Click the same × to work through a column, or close a whole Chrome tab group or the tabs from one site in a single click.
 
-Version 1.3 follows Chrome’s interface language and supports English and Simplified Chinese. If the store still offers 1.2, [download 1.3.0](https://github.com/chess99/tab-out/releases/download/v1.3.0/tab-out-1.3.0.zip) for the English interface.
+Cearl Tab Out follows Chrome’s interface language and supports English and Simplified Chinese. [Download the latest build](https://github.com/chess99/tab-out/releases/latest).
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/en/close-tabs.png">
@@ -85,6 +85,8 @@ To update an unpacked copy, keep the same directory and click **Reload**. Store 
 ## [Privacy and permissions](https://cearl.cc/tab-out/en/privacy/)
 
 No account required. Tab Out manages your tabs in your browser and does not upload browsing data. Site icons come from Chrome’s local cache. Chrome’s own tab group sync follows your browser settings.
+
+The extension contains no analytics code. The [product website](https://cearl.cc/tab-out/en/privacy/#analytics) measures visits, demo actions and clicks to the store or download page only after you opt in. You can change your choice in the footer.
 
 | Permission | Purpose |
 | --- | --- |

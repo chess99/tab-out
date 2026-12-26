@@ -47,7 +47,7 @@ h1 em { color: var(--orange); font-style: normal; }
 .install:hover { background: #3b3d33; color: white; }
 .install:active { transform: translateY(2px); }
 .pitch p.release { margin: 12px 0 0; font-size: 12px; max-width: 34em; line-height: 1.65; color: var(--muted); }
-.release a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.release a { color: var(--accent); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .cleared { position: absolute; inset: 60px 8px; display: grid; place-items: center; color: var(--green); font-size: 18px; }
 .facts { color: var(--muted); font-size: 13px; margin: 14px 0 0 2px; }
 .play { min-width: 0; isolation: isolate; position: relative; }

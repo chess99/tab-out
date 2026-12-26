@@ -91,7 +91,7 @@
   const cleared = make(columns,'div','cleared',word('✓ 已清空模拟标签页','✓ All sample tabs closed'));
   const live = panel => panel.items.filter(item => !item.row.hidden);
   const visible = () => panels.slice(0, narrow.matches ? 2 : 4);
-  let closed = 0, deadline = 0, timer, held = false, pressed = false;
+  let closed = 0, deadline = 0, timer, held = false, pressed = false, completed = false;
   const playing = new Set();
   function slide(el, y) {
     if (reduced.matches || Math.abs(y)<1) return;
@@ -156,7 +156,12 @@
     hint.classList.remove('hint');
     burst(target?.button || panel.close,!target);
     for(const item of list) item.row.hidden = true;
+    if (!closed) window.cearlMetrics?.track('demo_start');
     closed += list.length;
+    if (!completed && !live(panel).length) {
+      completed = true;
+      window.cearlMetrics?.track('demo_complete');
+    }
     update();
     if (target) for(const item of members.slice(index+1)) {
       for(const el of item.row.querySelectorAll('.app-icon,.name')) slide(el,item.row.offsetHeight);
@@ -171,6 +176,7 @@
     schedule();
   }
   function restore(undo) {
+    if (undo && closed) window.cearlMetrics?.track('demo_reopen');
     clearTimeout(timer);
     held = false;
     cleared.hidden = true;
@@ -183,6 +189,7 @@
     hint.classList.toggle('hint',!undo);
     status.textContent = undo ? word('已重新打开 '+closed+' 个模拟标签页','Reopened '+closed+' sample tab'+(closed===1?'':'s')) : initial;
     closed = 0;
+    completed = false;
     update();
   }
   for(const p of panels){

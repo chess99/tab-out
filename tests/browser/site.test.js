@@ -6,12 +6,16 @@ import axe from 'axe-core';
 
 const base = 'https://cearl.cc/tab-out/';
 test('bilingual site demo closes 3 + 2 sample tabs, reopens them and works without scripts', async t => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   t.after(() => b.close());
   const context = await b.newContext();
   const requests = [];
   await context.route('**/*', route => {
     const url = route.request().url();
+    if (url === 'https://cearl.cc/metrics/site.js') {
+      return route.fulfill({ contentType: 'text/javascript', body:
+        'window.demoEvents = []; window.cearlMetrics = { track: name => window.demoEvents.push(name) };' });
+    }
     if (!url.startsWith(base)) {
       requests.push(url);
       return route.abort();
@@ -43,6 +47,7 @@ test('bilingual site demo closes 3 + 2 sample tabs, reopens them and works witho
     await panel.waitFor({state:'hidden'});
     await p.locator('#reopen').press('Enter');
     assert.equal(await count.textContent(),String(initial));
+    assert.deepEqual(await p.evaluate(() => window.demoEvents), ['demo_start', 'demo_complete', 'demo_reopen']);
     await first.press('Enter');
     assert.equal(await count.textContent(),String(initial-1));
     await p.locator('#again').click();

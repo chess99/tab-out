@@ -22,6 +22,9 @@ for (const path of await readdir(root, { recursive: true })) {
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
   assert.equal(schema.url, href);
   assert.equal(html.match(/<h1>/g)?.length, 1);
+  assert.equal(html.match(/<script defer src="\/metrics\/site\.js"><\/script>/g)?.length, 1, href);
+  assert.doesNotMatch(html, /github\.com\/chess99\/tab-out\/releases\/(tag|download)\//);
+  if (!route) assert.ok(html.includes('https://github.com/chess99/tab-out/releases/latest'));
   if (route !== 'privacy/') assert.ok(html.includes('https://chromewebstore.google.com/detail/ljlnbkkghklkaeiialfimfijlamafoph'));
   for (const [, path] of html.matchAll(/(?:href|src|content)="([^"]+)"/g)) {
     if (!/^(?:\.|https:)/.test(path)) continue;
